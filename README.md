@@ -25,7 +25,7 @@ Without a key the app still runs: open **Sample pack** (first aid training tende
 | Path | Who | What |
 |---|---|---|
 | `/` | public | static landing page (`public/landing.html`) |
-| `/sample` | public | the sample pack |
+| `/sample` | public | static sample page (`public/sample.html`) |
 | `/p/<share_token>` | public | one pack, read-only, no links into the app |
 | `/sign-in`, `/sign-up` | public | Clerk sign-in; only allowlisted emails get an account |
 | `/app`, `/pack/<id>`, `/check/<id>` | admin | analyze form, full pack, final check |
@@ -84,7 +84,7 @@ app/(admin)/app/page.tsx     input form + recent packs
 app/(admin)/pack/[id]/       the bid pack (admin view, share link)
 app/(admin)/check/[id]/      final package check
 app/(public)/p/[token]/      shared read-only pack
-app/(public)/sample/         sample pack
+public/sample.html           sample page served at /sample
 components/PackView.tsx      the pack, in admin or public mode
 lib/store.ts                 Postgres or JSON-file storage
 app/api/analyze/route.ts     fetch or read PDFs -> Claude -> verify -> save

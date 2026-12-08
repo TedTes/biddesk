@@ -32,10 +32,10 @@ export default async function Home() {
                 <span className="mut small">{p.closing_date ? `Closes ${p.closing_date}` : p.buyer}</span>
               </Link>
             ))}
-            <Link href="/sample">
+            <a href="/sample">
               <span>Sample pack: first aid training</span>
               <span className="mut small">No key needed</span>
-            </Link>
+            </a>
           </div>
         </div>
       </section>
