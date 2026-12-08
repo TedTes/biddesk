@@ -28,11 +28,11 @@ export default async function Home() {
           <div className="list">
             {packs.map((p) => (
               <Link key={p.id} href={`/pack/${p.id}`}>
-                <span>{p.tender.title}</span>
-                <span className="mut small">{p.tender.closing_date ? `Closes ${p.tender.closing_date}` : p.tender.buyer}</span>
+                <span>{p.title}</span>
+                <span className="mut small">{p.closing_date ? `Closes ${p.closing_date}` : p.buyer}</span>
               </Link>
             ))}
-            <Link href="/pack/sample">
+            <Link href="/sample">
               <span>Sample pack: first aid training</span>
               <span className="mut small">No key needed</span>
             </Link>
