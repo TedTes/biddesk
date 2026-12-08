@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BidDesk: Government Bid Preparation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a calm, credible service page for owners who bid on public contracts
+   IDEA a bid package: the requirement checklist a buyer scores you against
+   PICTURE a ruled requirement checklist with ticks, page references and one open gap flagged
+   COLOUR stone ground, black ink, brick red accent, white panels; night stone-black
+   TYPE Schibsted Grotesk throughout
+   LAYOUT title across the top, checklist full width beneath; phone: title, checklist, button */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeeae4);--mut:light-dark(#57524b,#a8a198);--pan:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#3a3531);--red:light-dark(#c8371e,#ec6a50);--ok:light-dark(#1f6b3a,#6fcf8e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:18px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border-radius:4px}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px max(5vw,16px);border-bottom:1px solid var(--rule)}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.01em}
+.logo span{color:var(--red)}
+.nav nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.nav nav a{text-decoration:none;color:var(--mut);padding:10px 0}
+.nav nav a:hover{color:var(--ink)}
+</style>
+<header class="nav">
+  <div class="logo">Bid<span>Desk</span></div>
+  <nav><a href="/sample">Sample pack</a><a href="#included">What you get</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a></nav>
+</header>
+
+<style>
+.hero{display:grid;gap:28px}
+.hero h1{font-size:clamp(34px,4.6vw,52px);max-width:18ch}
+.lede{font-size:18px;color:var(--mut);max-width:60ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.cta small{color:var(--mut);font-size:14px}
+.sheet{background:var(--pan);border:1px solid var(--rule);border-top:6px solid var(--red);border-radius:4px;padding:clamp(16px,2.4vw,28px)}
+.shead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin-bottom:14px}
+.shead b{font-size:18px}
+.shead span{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:14px;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}
+td.ref{white-space:nowrap;color:var(--mut)}
+.st{white-space:nowrap;font-weight:700}
+.st.ok{color:var(--ok)}
+.st.gap{color:var(--red)}
+tr.flag td{background:color-mix(in srgb,var(--red) 9%,transparent)}
+.tally{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px;font-size:15px}
+.tally b{font-size:22px;margin-right:6px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);flex:none}.stack td.ref{white-space:normal}}
+</style>
+<section class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>We prepare your next government bid. You review and submit.</h1>
+      <p class="lede" style="margin-top:16px">For small Canadian businesses bidding on federal, provincial and municipal tenders. Send us the solicitation. Within five business days you get an eligibility check, a full requirement checklist and a complete draft response written in your company's voice.</p>
+      <div class="cta"><a class="btn" href="#contact">Send us a tender</a><a href="/sample" style="font-weight:700">See a sample bid pack</a><small>Flat price per bid. Paid whether or not you win.</small></div>
+    </div>
+    <div class="sheet" aria-label="Sample requirement checklist">
+      <div class="shead"><b>Requirement checklist</b><span>IT support services RFP, 14 mandatory requirements</span></div>
+      <table class="stack">
+        <thead><tr><th>Requirement</th><th>Type</th><th>Where answered</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Requirement">Two similar contracts in the last 5 years, with references</td><td data-l="Type">Mandatory</td><td class="ref" data-l="Where answered">Section 3.1, p. 6</td><td data-l="Status"><span class="st ok">Met</span></td></tr>
+          <tr><td data-l="Requirement">Proposed lead holds a valid security clearance</td><td data-l="Type">Mandatory</td><td class="ref" data-l="Where answered">Section 4.2, p. 9</td><td data-l="Status"><span class="st ok">Met</span></td></tr>
+          <tr class="flag"><td data-l="Requirement">Commercial general liability insurance of $2M</td><td data-l="Type">Mandatory</td><td class="ref" data-l="Where answered">Not in your file</td><td data-l="Status"><span class="st gap">Gap: ask broker</span></td></tr>
+          <tr><td data-l="Requirement">Service-level plan for 4-hour response</td><td data-l="Type">Rated, 20 pts</td><td class="ref" data-l="Where answered">Section 5, p. 11</td><td data-l="Status"><span class="st ok">Drafted</span></td></tr>
+          <tr><td data-l="Requirement">Pricing in the buyer's own form, all-inclusive</td><td data-l="Type">Mandatory</td><td class="ref" data-l="Where answered">Annex B</td><td data-l="Status"><span class="st ok">Prepared</span></td></tr>
+        </tbody>
+      </table>
+      <div class="tally"><span><b>13</b>met or drafted</span><span><b style="color:var(--red)">1</b>gap to close before closing date</span></div>
+      <p class="note">Sample excerpt for illustration.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.alt{background:var(--pan);border-block:1px solid var(--rule)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+.item h3{font-size:19px;margin:0 0 6px;line-height:1.2}
+.item p{color:var(--mut);margin:0}
+.item .k{display:block;width:28px;height:4px;background:var(--red);margin-bottom:12px}
+</style>
+<section class="band alt" id="included">
+  <div class="wrap">
+    <h2>What you get for each bid</h2>
+    <div class="grid3">
+      <div class="item"><span class="k"></span><h3>Go or no-go check</h3><p>We read the full solicitation and tell you plainly whether you qualify, what could disqualify you, and whether the bid is worth your time.</p></div>
+      <div class="item"><span class="k"></span><h3>Requirement checklist</h3><p>Every mandatory and rated requirement in one table, mapped to where your response answers it, with gaps flagged early.</p></div>
+      <div class="item"><span class="k"></span><h3>Complete draft response</h3><p>Technical and management sections written from your past work, résumés and references, ready for your edits.</p></div>
+      <div class="item"><span class="k"></span><h3>Forms and annexes</h3><p>Pricing forms, certifications and required attachments assembled in the order the buyer asks for.</p></div>
+      <div class="item"><span class="k"></span><h3>Final compliance pass</h3><p>A last read against the checklist before you submit, so nothing is rejected on a technicality.</p></div>
+      <div class="item"><span class="k"></span><h3>Your file, reused</h3><p>Your company profile and past answers are kept, so each next bid is faster and more consistent.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:2px solid var(--ink)}
+.step{padding:18px 20px 18px 0;border-bottom:1px solid var(--rule)}
+.step b{display:block;font-size:30px;color:var(--red);line-height:1;margin-bottom:10px}
+.step h3{margin:0 0 6px;font-size:18px}
+.step p{color:var(--mut);margin:0}
+</style>
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Send the tender</h3><p>Forward the solicitation from CanadaBuys, MERX or a provincial portal, ideally 7+ business days before closing.</p></div>
+      <div class="step"><b>2</b><h3>Short intake call</h3><p>20 minutes on your experience, team and pricing. Send any past proposals you have.</p></div>
+      <div class="step"><b>3</b><h3>Draft in five days</h3><p>You receive the checklist, the go or no-go verdict and the full draft response.</p></div>
+      <div class="step"><b>4</b><h3>You submit</h3><p>You review, set final pricing and submit under your company's name.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}
+.plan{background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.plan.hot{border:2px solid var(--red)}
+.plan h3{margin:0;font-size:18px}
+.amt{font-size:clamp(30px,3.4vw,40px);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.amt small{font-size:15px;font-weight:400;color:var(--mut)}
+.plan p{color:var(--mut);margin:0}
+.plan ul{margin:6px 0 0;padding-left:18px}
+.offer{margin-top:22px;padding:16px 18px;border-left:4px solid var(--red);background:var(--bg)}
+.offer p{margin:0;max-width:none}
+</style>
+<section class="band alt" id="pricing">
+  <div class="wrap">
+    <h2>Flat pricing, agreed before we start</h2>
+    <div class="prices">
+      <div class="plan"><h3>Short bid</h3><div class="amt">$750 <small>per bid</small></div><p>Requests for quotation and smaller proposals, up to about 15 pages.</p></div>
+      <div class="plan hot"><h3>Full proposal</h3><div class="amt">$1,500 <small>per bid</small></div><p>Full RFPs with rated technical and management sections.</p></div>
+      <div class="plan"><h3>Monthly bid desk</h3><div class="amt">$2,000 <small>per month</small></div><p>For firms bidding regularly:</p><ul><li>We watch the portals for fitting tenders</li><li>Up to 3 bids prepared each month</li></ul></div>
+    </div>
+    <div class="offer"><p><b>Founding clients:</b> the first 3 businesses get their first full proposal for $400, in exchange for honest feedback on the service.</p></div>
+  </div>
+</section>
+
+<style>
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 40px}
+.faq details{border-bottom:1px solid var(--rule);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:700;min-height:28px}
+.faq p{color:var(--mut);margin:8px 0 0}
+</style>
+<section class="band" id="faq">
+  <div class="wrap">
+    <h2>Questions owners ask</h2>
+    <div class="faq">
+      <details><summary>Do you guarantee we win?</summary><p>No one honest can. We make sure you are compliant, clear and competitive, and we tell you when a bid is not worth chasing.</p></details>
+      <details><summary>Who submits the bid?</summary><p>You do, under your company's name. You stay in control of final pricing and every commitment made.</p></details>
+      <details><summary>Is our information kept confidential?</summary><p>Yes. Your documents are used only to prepare your bids and are never shared. We sign an NDA on request.</p></details>
+      <details><summary>Which tenders do you handle?</summary><p>Federal tenders on CanadaBuys, provincial and municipal tenders, and MERX listings, in English.</p></details>
+      <details><summary>What if the deadline is close?</summary><p>Five business days is standard. Tell us the closing date when you send the tender and we will say upfront whether we can make it.</p></details>
+      <details><summary>Do you use AI?</summary><p>Yes, to read long solicitations and produce first drafts fast. Every checklist and response is reviewed and edited by a person before it reaches you.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact{background:var(--ink);color:var(--bg)}
+.contact .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;align-items:center}
+.contact p{color:color-mix(in srgb,var(--bg) 75%,var(--ink))}
+.mail{font-size:clamp(22px,2.6vw,30px);font-weight:700;overflow-wrap:anywhere}
+.contact .btn{margin-top:8px}
+footer{padding:20px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <div>
+      <h2>Have a tender closing soon?</h2>
+      <p>Email the solicitation link and your closing date. We reply within one business day with a go or no-go view and a fixed price.</p>
+    </div>
+    <div>
+      <div class="mail">hello@getbiddesk.ca</div>
+      <a class="btn" href="mailto:hello@getbiddesk.ca?subject=Tender%20review">Email us</a>
+    </div>
+  </div>
+</section>
+<footer><span>BidDesk, Toronto, Ontario</span><span>Bid preparation for small businesses</span></footer>
+
+</body>
+</html>

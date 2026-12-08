@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Bid Pack: First Aid Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a one-glance bid summary for a busy owner
+   IDEA a tender cover card: the job, the money, the deadline, then three yes/no checks
+   PICTURE the money and the countdown drawn large, then the three files as document tiles
+   COLOUR stone ground, black ink, brick red accent, green for yes, amber for check; night stone-black
+   TYPE Schibsted Grotesk throughout
+   LAYOUT stacked bands, few words each; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeeae4);--mut:light-dark(#57524b,#a8a198);--pan:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#3a3531);--red:light-dark(#c8371e,#ec6a50);--ok:light-dark(#1f6b3a,#6fcf8e);--amb:light-dark(#8a5a00,#e3b04b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.6vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2{line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.alt{background:var(--pan);border-block:1px solid var(--rule)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;padding:14px max(5vw,16px);border-bottom:1px solid var(--rule)}
+.logo{font-weight:700;font-size:19px}.logo span{color:var(--red)}
+.top small{color:var(--mut);font-size:14px}
+.hero h1{font-size:clamp(30px,4.6vw,48px);margin-bottom:6px}
+.hero .who{color:var(--mut);margin-bottom:22px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.big div{background:var(--pan);padding:18px 20px}
+.big b{display:block;font-size:clamp(28px,4vw,44px);letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
+.big span{color:var(--mut);font-size:15px}
+.big .r b{color:var(--red)}
+@media(max-width:640px){.big{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top"><a href="/" class="logo" style="text-decoration:none;color:inherit">Bid<span>Desk</span></a><small>Sample bid pack, made from a real open tender</small></header>
+<section class="band hero">
+  <div class="wrap">
+    <h1>First aid training for federal prisons in Saskatchewan and Manitoba</h1>
+    <div class="who">Correctional Service Canada · Tender 21C50-27-5462734</div>
+    <div class="big">
+      <div><b>18</b><span>courses a year, up to 15 people each</span></div>
+      <div><b>3 years</b><span>1 year plus two 1-year options</span></div>
+      <div class="r"><b>Dec 22</b><span>closes at 2:00 pm ET, by email</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.checks{display:grid;gap:12px}
+.chk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:24px;color:#fff}
+.ic.y{background:var(--ok)}.ic.w{background:var(--amb)}
+.chk b{display:block;font-size:18px}
+.chk span{color:var(--mut);font-size:15px}
+.verdict{margin-top:16px;font-size:19px}
+.verdict b{color:var(--ok)}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <h2>Can you bid? Three checks</h2>
+    <div class="checks">
+      <div class="chk"><div class="ic y" aria-hidden="true">✓</div><div><b>Your course is certified</b><span>Red Cross, St. John Ambulance or similar, valid in SK and MB</span></div></div>
+      <div class="chk"><div class="ic y" aria-hidden="true">✓</div><div><b>Your instructors taught 6+ courses in 3 years</b><span>With dates, clients and a reference for each</span></div></div>
+      <div class="chk"><div class="ic w" aria-hidden="true">!</div><div><b>Your company can get security clearance</b><span>Needed before the contract starts. Apply now, it takes weeks</span></div></div>
+    </div>
+    <p class="verdict">All three? <b>Bid.</b> The cheapest bid that ticks every box wins.</p>
+  </div>
+</section>
+
+<style>
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.files{grid-template-columns:minmax(0,1fr)}}
+.file{background:var(--pan);border:1px solid var(--rule);border-radius:6px;padding:18px;position:relative}
+.file::before{content:"";position:absolute;top:0;right:0;width:26px;height:26px;background:linear-gradient(225deg,var(--bg) 50%,var(--rule) 50%)}
+.file .n{font-size:13px;color:var(--red);font-weight:700}
+.file h3{margin:2px 0 10px;font-size:20px}
+.file ul{margin:0;padding-left:18px;color:var(--mut);font-size:15px}
+.file li{margin-bottom:4px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>What you send: three PDFs</h2>
+    <div class="files">
+      <div class="file"><div class="n">PDF 1</div><h3>Your experience</h3><ul><li>Course certification</li><li>Instructor certificates</li><li>6 past courses per instructor</li><li>Which regions you'll cover</li></ul></div>
+      <div class="file"><div class="n">PDF 2</div><h3>Your price</h3><ul><li>Price per participant</li><li>For each region you bid</li><li>For all 3 years</li></ul></div>
+      <div class="file"><div class="n">PDF 3</div><h3>Forms</h3><ul><li>Security registration</li><li>Insurance letter ($2M)</li><li>Standard government forms</li></ul></div>
+    </div>
+    <p style="margin:16px 0 0;color:var(--mut);font-size:15px">We prepare all three. You check them and press send.</p>
+  </div>
+</section>
+
+<style>
+.traps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+@media(max-width:640px){.traps{grid-template-columns:minmax(0,1fr)}}
+.trap{display:flex;gap:10px;align-items:baseline;font-size:17px}
+.trap::before{content:"✕";color:var(--red);font-weight:700;flex:none}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <h2>Bids that get thrown out</h2>
+    <div class="traps">
+      <div class="trap">A price written in the experience PDF</div>
+      <div class="trap">An email attachment over 10 MB</div>
+      <div class="trap">A certificate that expires before Dec 22</div>
+      <div class="trap">An instructor with only 5 past courses</div>
+      <div class="trap">Bidding a region without covering every site</div>
+      <div class="trap">Sending at 2:01 pm</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+@media(max-width:700px){.calc{grid-template-columns:minmax(0,1fr)}}
+.calc label{display:block;font-weight:700;margin-bottom:6px}
+.calc input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--pan);color:var(--ink);min-height:44px}
+.calc input:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.calc small{display:block;color:var(--mut);font-size:13px;margin-top:6px}
+.out b{display:block;font-size:clamp(36px,6vw,60px);letter-spacing:-.02em;line-height:1;color:var(--red);white-space:nowrap}
+.out span{color:var(--mut)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>What it could be worth</h2>
+    <div class="calc">
+      <div><label for="rate">Your price per person ($)</label><input id="rate" type="number" min="0" step="5" value="140" inputmode="decimal"><small>$140 is an example, not market data</small></div>
+      <div class="out"><b id="tot"></b><span>per year if all 18 courses run with 12 people each. The buyer's estimate, not a promise.</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.end{background:var(--ink);color:var(--bg)}
+.end .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+.end h2{margin:0;color:var(--bg)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;border-radius:4px}
+.btn:focus-visible{outline:3px solid var(--bg);outline-offset:2px}
+.fine{padding:14px max(5vw,16px);color:var(--mut);font-size:13px}
+</style>
+<section class="band end">
+  <div class="wrap">
+    <h2>Want this for your next tender?</h2>
+    <a class="btn" href="/">See how BidDesk works</a>
+  </div>
+</section>
+<div class="fine">Summarized from the solicitation posted Dec 7, 2026. Always check the original documents before submitting.</div>
+
+<script>
+{
+  const rate=document.getElementById('rate'),tot=document.getElementById('tot');
+  const draw=()=>{const r=Math.max(0,parseFloat(rate.value)||0);tot.textContent='$'+Math.round(r*12*18).toLocaleString('en-CA');};
+  rate.addEventListener('input',draw);
+  draw();
+}
+</script>
+</body>
+</html>
