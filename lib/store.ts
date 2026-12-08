@@ -1,38 +1,159 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { randomBytes } from "crypto";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import type { Pack } from "./types";
 import samplePack from "@/data/sample-pack.json";
 
-const dir = () => process.env.DATA_DIR || path.join(process.cwd(), "data", "packs");
+/**
+ * Packs live in Postgres when DATABASE_URL (or POSTGRES_URL, set by the Vercel Neon
+ * integration) is present. Without one, local dev and tests fall back to JSON files.
+ *
+ * Table: packs (id, share_token, created_at, data jsonb). data is the whole Pack.
+ */
+
+export const SAMPLE = samplePack as unknown as Pack;
+
+export interface PackSummary {
+  id: string;
+  created_at: string;
+  title: string;
+  buyer: string;
+  closing_date: string | null;
+}
 
 export function newId(): string {
   return randomBytes(6).toString("hex");
 }
 
-export async function savePack(p: Pack): Promise<void> {
-  await fs.mkdir(dir(), { recursive: true });
-  await fs.writeFile(path.join(dir(), `${p.id}.json`), JSON.stringify(p, null, 2));
+/** 128 bits, URL-safe. Unguessable, so the link itself is the permission. */
+export function newShareToken(): string {
+  return randomBytes(16).toString("base64url");
 }
 
-export async function loadPack(id: string): Promise<Pack | null> {
-  if (id === "sample") return samplePack as unknown as Pack;
-  if (!/^[a-f0-9]{12}$/.test(id)) return null;
+const ID = /^[a-f0-9]{12}$/;
+const TOKEN = /^[A-Za-z0-9_-]{22}$/;
+
+// ---------- Postgres ----------
+
+const dbUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL;
+
+let sqlFn: NeonQueryFunction<false, false> | null = null;
+let ready: Promise<unknown> | null = null;
+
+async function db() {
+  if (!sqlFn) sqlFn = neon(dbUrl()!);
+  const sql = sqlFn;
+  ready ??= sql`
+    CREATE TABLE IF NOT EXISTS packs (
+      id          text PRIMARY KEY,
+      share_token text NOT NULL UNIQUE,
+      created_at  timestamptz NOT NULL DEFAULT now(),
+      data        jsonb NOT NULL
+    )`.catch((e) => {
+    ready = null;
+    throw e;
+  });
+  await ready;
+  return sql;
+}
+
+// ---------- JSON files (local fallback) ----------
+
+const dir = () => process.env.DATA_DIR || path.join(process.cwd(), "data", "packs");
+type FileRecord = Pack & { share_token?: string };
+
+async function readFileRecord(id: string): Promise<FileRecord | null> {
   try {
-    return JSON.parse(await fs.readFile(path.join(dir(), `${id}.json`), "utf8")) as Pack;
+    return JSON.parse(await fs.readFile(path.join(dir(), `${id}.json`), "utf8")) as FileRecord;
   } catch {
     return null;
   }
 }
 
-export async function listPacks(): Promise<Pick<Pack, "id" | "created_at" | "tender">[]> {
+async function readAllFiles(): Promise<FileRecord[]> {
   try {
     const files = (await fs.readdir(dir())).filter((f) => f.endsWith(".json"));
-    const packs = await Promise.all(
-      files.map(async (f) => JSON.parse(await fs.readFile(path.join(dir(), f), "utf8")) as Pack),
-    );
-    return packs.sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    return Promise.all(files.map(async (f) => JSON.parse(await fs.readFile(path.join(dir(), f), "utf8")) as FileRecord));
   } catch {
     return [];
   }
+}
+
+function strip(r: FileRecord): Pack {
+  const { share_token: _t, ...p } = r;
+  return p;
+}
+
+// ---------- API ----------
+
+/** Saves a new pack and returns its share token. */
+export async function savePack(p: Pack, shareToken = newShareToken()): Promise<string> {
+  if (dbUrl()) {
+    const sql = await db();
+    await sql`INSERT INTO packs (id, share_token, created_at, data)
+              VALUES (${p.id}, ${shareToken}, ${p.created_at}, ${JSON.stringify(p)}::jsonb)`;
+    return shareToken;
+  }
+  await fs.mkdir(dir(), { recursive: true });
+  const rec: FileRecord = { ...p, share_token: shareToken };
+  await fs.writeFile(path.join(dir(), `${p.id}.json`), JSON.stringify(rec, null, 2));
+  return shareToken;
+}
+
+/** Loads a pack and its share token by id (admin views). */
+export async function loadPackRecord(id: string): Promise<{ pack: Pack; shareToken: string | null } | null> {
+  if (id === "sample") return { pack: SAMPLE, shareToken: null };
+  if (!ID.test(id)) return null;
+  if (dbUrl()) {
+    const sql = await db();
+    const rows = await sql`SELECT share_token, data FROM packs WHERE id = ${id}`;
+    if (!rows[0]) return null;
+    return { pack: rows[0].data as Pack, shareToken: rows[0].share_token as string };
+  }
+  const r = await readFileRecord(id);
+  if (!r) return null;
+  if (!r.share_token) {
+    // Packs saved before share links existed get a token on first view.
+    r.share_token = newShareToken();
+    await fs.writeFile(path.join(dir(), `${id}.json`), JSON.stringify(r, null, 2));
+  }
+  return { pack: strip(r), shareToken: r.share_token };
+}
+
+export async function loadPack(id: string): Promise<Pack | null> {
+  return (await loadPackRecord(id))?.pack ?? null;
+}
+
+/** Loads a pack by its public share token. */
+export async function loadPackByToken(token: string): Promise<Pack | null> {
+  if (!TOKEN.test(token)) return null;
+  if (dbUrl()) {
+    const sql = await db();
+    const rows = await sql`SELECT data FROM packs WHERE share_token = ${token}`;
+    return rows[0] ? (rows[0].data as Pack) : null;
+  }
+  const r = (await readAllFiles()).find((x) => x.share_token === token);
+  return r ? strip(r) : null;
+}
+
+export async function listPacks(limit = 50): Promise<PackSummary[]> {
+  if (dbUrl()) {
+    const sql = await db();
+    const rows = await sql`
+      SELECT id, created_at, data->'tender'->>'title' AS title, data->'tender'->>'buyer' AS buyer,
+             data->'tender'->>'closing_date' AS closing_date
+      FROM packs ORDER BY created_at DESC LIMIT ${limit}`;
+    return rows.map((r) => ({
+      id: r.id as string,
+      created_at: new Date(r.created_at as string).toISOString(),
+      title: r.title as string,
+      buyer: r.buyer as string,
+      closing_date: (r.closing_date as string | null) ?? null,
+    }));
+  }
+  return (await readAllFiles())
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+    .slice(0, limit)
+    .map((p) => ({ id: p.id, created_at: p.created_at, title: p.tender.title, buyer: p.tender.buyer, closing_date: p.tender.closing_date }));
 }
