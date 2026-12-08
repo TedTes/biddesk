@@ -6,3 +6,5 @@ data/packs/*.json
 !data/packs/.gitkeep
 tsconfig.tsbuildinfo
 .vercel
+.env*
+!.env.example
