@@ -1,4 +1,5 @@
 import { clerkClient, clerkMiddleware } from "@clerk/nextjs/server";
+import { AUTH_ROUTES } from "../../policy";
 import type { AuthSession, AuthUser, ServerAuthProvider } from "../../types";
 
 async function getUser(userId: string): Promise<AuthUser> {
@@ -19,5 +20,5 @@ export const clerkServer: ServerAuthProvider = {
         signInRedirect: (returnTo) => a.redirectToSignIn({ returnBackUrl: returnTo }),
       };
       return (await handler(session, req)) ?? undefined;
-    }),
+    }, { signInUrl: AUTH_ROUTES.signIn, signUpUrl: AUTH_ROUTES.signUp }),
 };
