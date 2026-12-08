@@ -24,15 +24,26 @@ Without a key the app still runs: open **Sample pack** (first aid training tende
 
 | Path | Who | What |
 |---|---|---|
-| `/` | public | static landing page (`public/index.html`) |
+| `/` | public | static landing page (`public/landing.html`) |
 | `/sample` | public | the sample pack |
 | `/p/<share_token>` | public | one pack, read-only, no links into the app |
 | `/sign-in`, `/sign-up` | public | Clerk sign-in; only allowlisted emails get an account |
 | `/app`, `/pack/<id>`, `/check/<id>` | admin | analyze form, full pack, final check |
 | `/api/analyze`, `/api/check`, `/api/export/<id>` | admin | 401 signed out, 403 if not allowed |
 
-Admin areas are guarded by Clerk in `middleware.ts`. Who can sign in is set by the allowlist in the Clerk dashboard
-(Configure > Restrictions). `ALLOWED_EMAILS` is checked on our side as well, so a change to the allowlist cannot open the app by accident.
+## Auth
+
+App code never imports an auth SDK. It uses `lib/auth`:
+
+- `lib/auth/policy.ts`: which routes need sign-in, sign-in URLs, and the `ALLOWED_EMAILS` check (provider-independent)
+- `lib/auth/types.ts`: the provider contract (`ServerAuthProvider`, `AuthUI`)
+- `lib/auth/server.ts`, `lib/auth/ui.ts`: pick the active provider
+- `lib/auth/providers/clerk/`: the Clerk implementation, the only place `@clerk/*` is imported (a test enforces this)
+
+To switch provider, add `lib/auth/providers/<name>/` implementing both interfaces and change the one line in `server.ts` and `ui.ts`.
+
+With Clerk, who can sign up is set by the allowlist in the Clerk dashboard (Configure > Restrictions).
+`ALLOWED_EMAILS` is checked on our side as well, so a change to the allowlist cannot open the app by accident.
 
 ## Storage
 
@@ -66,8 +77,9 @@ It prints the citation score and lists quotes that were not found, then saves th
 ## Project layout
 
 ```
-public/index.html            landing page served at /
-middleware.ts                Clerk guard for admin routes
+public/landing.html          landing page served at /
+middleware.ts                applies lib/auth/policy through the active provider
+lib/auth/                    auth contract, policy, and providers (Clerk)
 app/(admin)/app/page.tsx     input form + recent packs
 app/(admin)/pack/[id]/       the bid pack (admin view, share link)
 app/(admin)/check/[id]/      final package check

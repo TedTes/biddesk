@@ -1,5 +1,5 @@
-import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
+import { AuthProvider } from "@/lib/auth/ui";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" signInFallbackRedirectUrl="/app" signUpFallbackRedirectUrl="/app">
+    <AuthProvider>
       <html lang="en">
         <head>
           <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,6 +17,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </head>
         <body>{children}</body>
       </html>
-    </ClerkProvider>
+    </AuthProvider>
   );
 }

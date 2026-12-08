@@ -1,6 +1,6 @@
-import { UserButton } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { UserMenu } from "@/lib/auth/ui";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -14,7 +14,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <nav style={{ display: "flex", alignItems: "center" }}>
           <Link href="/app">New analysis</Link>
           <Link href="/sample">Sample pack</Link>
-          <UserButton />
+          <UserMenu />
         </nav>
       </header>
       {children}

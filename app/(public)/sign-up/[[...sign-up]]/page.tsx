@@ -1,14 +1,14 @@
-import { SignUp } from "@clerk/nextjs";
 import type { Metadata } from "next";
+import { SignUpView } from "@/lib/auth/ui";
 
 export const metadata: Metadata = { title: "Create account · BidDesk", robots: { index: false } };
 
-/** Only emails on the Clerk allowlist can finish sign-up. */
+/** Who can finish sign-up is restricted by the auth provider (e.g. the Clerk allowlist). */
 export default function SignUpPage() {
   return (
     <main className="band">
       <div className="wrap" style={{ display: "flex", justifyContent: "center" }}>
-        <SignUp />
+        <SignUpView />
       </div>
     </main>
   );
