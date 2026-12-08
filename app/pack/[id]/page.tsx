@@ -49,10 +49,11 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
           </div>
           <h1>{t.title}</h1>
           <p className="mut" style={{ maxWidth: 720, marginTop: 10 }}>{t.summary}</p>
+          <p className="small" style={{ maxWidth: 720, margin: "8px 0 0" }}><b>Submit:</b> {t.submission_method}</p>
           <div className="big">
-            <div><b>{t.selection_method}</b><span>how the winner is picked</span></div>
-            <div><b>{t.estimated_volume ?? t.contract_term}</b><span>{t.estimated_volume ? t.contract_term : "contract term"}</span></div>
-            <div className="r"><b>{closing ? closing.day : "Date unclear"}</b><span>{t.closing_time ?? ""} · {t.submission_method}</span></div>
+            <div><b>{t.winner_short || t.selection_method}</b><span>how the winner is picked</span></div>
+            <div><b>{t.volume_short || t.estimated_volume || "Volume not stated"}</b><span>{t.term_short || t.contract_term}</span></div>
+            <div className="r"><b>{closing ? `${closing.day}${t.closing_time ? ", " + t.closing_time : ""}` : "Date unclear"}</b><span>closing deadline</span></div>
           </div>
           <div className="row" style={{ marginTop: 18 }}>
             <a className="btn" href={`/api/export/${pack.id}`}>Download checklist (Excel)</a>
