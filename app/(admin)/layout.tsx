@@ -1,3 +1,4 @@
+import { UserButton } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -10,12 +11,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link href="/app" className="logo">
           Bid<span>Desk</span>
         </Link>
-        <nav>
+        <nav style={{ display: "flex", alignItems: "center" }}>
           <Link href="/app">New analysis</Link>
           <Link href="/sample">Sample pack</Link>
-          <form method="post" action="/api/logout" style={{ display: "inline" }}>
-            <button type="submit" className="linkish">Log out</button>
-          </form>
+          <UserButton />
         </nav>
       </header>
       {children}

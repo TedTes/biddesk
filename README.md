@@ -27,11 +27,12 @@ Without a key the app still runs: open **Sample pack** (first aid training tende
 | `/` | public | static landing page (`public/index.html`) |
 | `/sample` | public | the sample pack |
 | `/p/<share_token>` | public | one pack, read-only, no links into the app |
-| `/login` | public | password login (`ADMIN_PASSWORD`) |
+| `/sign-in`, `/sign-up` | public | Clerk sign-in; only allowlisted emails get an account |
 | `/app`, `/pack/<id>`, `/check/<id>` | admin | analyze form, full pack, final check |
-| `/api/analyze`, `/api/check`, `/api/export/<id>` | admin | 401 without a session |
+| `/api/analyze`, `/api/check`, `/api/export/<id>` | admin | 401 signed out, 403 if not allowed |
 
-Admin areas are guarded in `middleware.ts` with a signed httpOnly cookie (`lib/auth.ts`).
+Admin areas are guarded by Clerk in `middleware.ts`. Who can sign in is set by the allowlist in the Clerk dashboard
+(Configure > Restrictions). `ALLOWED_EMAILS` is checked on our side as well, so a change to the allowlist cannot open the app by accident.
 
 ## Storage
 
@@ -66,7 +67,7 @@ It prints the citation score and lists quotes that were not found, then saves th
 
 ```
 public/index.html            landing page served at /
-middleware.ts                login guard for admin routes
+middleware.ts                Clerk guard for admin routes
 app/(admin)/app/page.tsx     input form + recent packs
 app/(admin)/pack/[id]/       the bid pack (admin view, share link)
 app/(admin)/check/[id]/      final package check
@@ -74,7 +75,6 @@ app/(public)/p/[token]/      shared read-only pack
 app/(public)/sample/         sample pack
 components/PackView.tsx      the pack, in admin or public mode
 lib/store.ts                 Postgres or JSON-file storage
-lib/auth.ts                  password check and signed session cookie
 app/api/analyze/route.ts     fetch or read PDFs -> Claude -> verify -> save
 app/api/check/route.ts       final check
 app/api/export/[id]/route.ts Excel checklist
@@ -100,7 +100,7 @@ npm run typecheck
 - PDFs only. Word (.docx) solicitations are skipped with a note; convert them to PDF for now.
 - Scanned PDFs (images) are flagged but not OCR'd.
 - Some tenders (e.g. TBIPS, SAP Business Network) send documents only to invited suppliers; the link will return just the notice text. Upload the documents instead.
-- One shared admin password; no per-user accounts.
+- Every allowed user sees every pack; there are no per-user or per-team packs yet.
 - Anyone with a share link can view that pack. There is no way to revoke a link yet short of deleting the row.
 - The sample pack was written by hand from a summary of the first-aid tender; its sources are marked "Sample" and are not verified quotes.
 
