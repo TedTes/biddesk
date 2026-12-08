@@ -20,6 +20,25 @@ npm run dev                      # http://localhost:3000
 
 Without a key the app still runs: open **Sample pack** (first aid training tender) and the final check.
 
+## Routes
+
+| Path | Who | What |
+|---|---|---|
+| `/` | public | static landing page (`public/index.html`) |
+| `/sample` | public | the sample pack |
+| `/p/<share_token>` | public | one pack, read-only, no links into the app |
+| `/login` | public | password login (`ADMIN_PASSWORD`) |
+| `/app`, `/pack/<id>`, `/check/<id>` | admin | analyze form, full pack, final check |
+| `/api/analyze`, `/api/check`, `/api/export/<id>` | admin | 401 without a session |
+
+Admin areas are guarded in `middleware.ts` with a signed httpOnly cookie (`lib/auth.ts`).
+
+## Storage
+
+With `DATABASE_URL` (or `POSTGRES_URL`) set, packs go to Postgres in one table, `packs (id, share_token, created_at, data jsonb)`, created on first use.
+Without it, packs are JSON files in `data/packs` (local dev and tests).
+To copy local packs into the database: `DATABASE_URL=... npx tsx scripts/import-packs.mts`.
+
 ## How accuracy is handled
 
 The model must cite every requirement, check and trap with a document name, page number and a short verbatim quote.
@@ -46,9 +65,16 @@ It prints the citation score and lists quotes that were not found, then saves th
 ## Project layout
 
 ```
-app/page.tsx                 input form + recent packs
-app/pack/[id]/page.tsx       the bid pack
-app/check/[id]/              final package check
+public/index.html            landing page served at /
+middleware.ts                login guard for admin routes
+app/(admin)/app/page.tsx     input form + recent packs
+app/(admin)/pack/[id]/       the bid pack (admin view, share link)
+app/(admin)/check/[id]/      final package check
+app/(public)/p/[token]/      shared read-only pack
+app/(public)/sample/         sample pack
+components/PackView.tsx      the pack, in admin or public mode
+lib/store.ts                 Postgres or JSON-file storage
+lib/auth.ts                  password check and signed session cookie
 app/api/analyze/route.ts     fetch or read PDFs -> Claude -> verify -> save
 app/api/check/route.ts       final check
 app/api/export/[id]/route.ts Excel checklist
@@ -74,8 +100,8 @@ npm run typecheck
 - PDFs only. Word (.docx) solicitations are skipped with a note; convert them to PDF for now.
 - Scanned PDFs (images) are flagged but not OCR'd.
 - Some tenders (e.g. TBIPS, SAP Business Network) send documents only to invited suppliers; the link will return just the notice text. Upload the documents instead.
-- Packs are saved as JSON files in `data/packs`. On Vercel the file system is temporary: set `DATA_DIR=/tmp/packs` for a demo, or move storage to Postgres before real use.
-- No login. Do not deploy publicly with client documents until auth is added.
+- One shared admin password; no per-user accounts.
+- Anyone with a share link can view that pack. There is no way to revoke a link yet short of deleting the row.
 - The sample pack was written by hand from a summary of the first-aid tender; its sources are marked "Sample" and are not verified quotes.
 
 ## Next steps
