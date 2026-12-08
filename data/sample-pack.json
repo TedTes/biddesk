@@ -1,0 +1,94 @@
+{
+  "id": "sample",
+  "created_at": "2026-12-07T21:00:00.000Z",
+  "input": {
+    "url": "https://canadabuys.canada.ca/en/tender-opportunities/tender-notice/cb-746-72356586",
+    "documents": ["5462734 - RFP.pdf", "5462734 - DDP.pdf"]
+  },
+  "sample": true,
+  "notes": [
+    "Sample pack built by hand from a summary of the tender documents. Source quotes are not verbatim and were not checked against the PDFs. Run a real analysis with your API key to get checked citations."
+  ],
+  "tender": {
+    "title": "First aid, CPR and AED training in Saskatchewan and Manitoba",
+    "buyer": "Correctional Service Canada, CORCAN Prairie Region",
+    "solicitation_number": "21C50-27-5462734",
+    "summary": "Certified First Aid, adult CPR and AED training for groups of up to 15 participants at six federal sites, split into three regional streams. Suits a certified training provider with instructors in the Prairies.",
+    "closing_date": "2026-12-22",
+    "closing_time": "14:00 EST",
+    "questions_deadline": "2026-12-15",
+    "questions_rule": "Enquiries in writing to the Contracting Authority no later than five business days before closing.",
+    "submission_method": "Email only to the CSC bid receiving address, attention Aimée Legault",
+    "file_rules": [
+      "Three separate PDFs: Section I technical bid, Section II financial bid, Section III certifications",
+      "Prices only in the financial bid",
+      "Email attachments 10 MB maximum",
+      "No encrypted or password-protected files; no JPEG, GIF or TIFF files"
+    ],
+    "max_attachment_mb": 10,
+    "selection_method": "Lowest-priced responsive bid per stream",
+    "winner_short": "Lowest compliant price per stream",
+    "volume_short": "Up to 18 courses a year",
+    "term_short": "1 year + two 1-year options",
+    "contract_term": "Contract award to November 30, 2027, plus two one-year options",
+    "estimated_volume": "Up to 18 courses a year across three streams, maximum 15 participants per course",
+    "security": "Valid designated organization screening before award; Reliability Status for personnel entering sites",
+    "insurance": "Commercial general liability of $2,000,000 per occurrence and annual aggregate; broker letter with the bid",
+    "eligibility_checks": [
+      {
+        "label": "Your course is certified",
+        "detail": "The First Aid, adult CPR and AED course is recognized by a regulator or quality-assurance body for delivery in Saskatchewan and Manitoba.",
+        "risk": "ok",
+        "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Industry certification of course (summary)" }
+      },
+      {
+        "label": "Your instructors taught 6+ courses in 3 years",
+        "detail": "Each proposed instructor delivered at least six First Aid, CPR and AED courses in the last three years, with client references.",
+        "risk": "ok",
+        "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Resource training experience (summary)" }
+      },
+      {
+        "label": "Your company can get security clearance",
+        "detail": "A valid designated organization screening is needed before award. Apply early; it can take weeks.",
+        "risk": "check",
+        "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Organization security clearance before award (summary)" }
+      }
+    ],
+    "requirements": [
+      { "id": "M1", "title": "Certified training program", "what_to_provide": "Proof the First Aid, adult CPR and AED course is recognized, approved or certified for delivery in Saskatchewan and Manitoba, valid at closing.", "when": "at_closing", "kind": "mandatory", "points": null, "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "M1 industry certification (summary)" } },
+      { "id": "M2", "title": "Certified instructors", "what_to_provide": "For each instructor: name, current certificate to instruct First Aid, CPR (Adult) and AED valid past closing, and a completed Appendix X.", "when": "at_closing", "kind": "mandatory", "points": null, "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "M2 resource certification to instruct (summary)" } },
+      { "id": "M3", "title": "Instructor experience", "what_to_provide": "Appendix Y per instructor: six courses delivered in the last three years with dates, course name, client organization and reference contact.", "when": "at_closing", "kind": "mandatory", "points": null, "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "M3 resource training experience (summary)" } },
+      { "id": "STREAMS", "title": "Streams bid and full coverage", "what_to_provide": "State the streams bid on and show coverage of every location in each.", "when": "at_closing", "kind": "mandatory", "points": null, "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Bidders may bid on one or more streams (summary)" } },
+      { "id": "ANNEX-B", "title": "Financial bid", "what_to_provide": "Firm all-inclusive price per participant in the Annex B format, separate rates for minimum/community and medium sites, for all three periods.", "when": "at_closing", "kind": "mandatory", "points": null, "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Annex B basis of payment (summary)" } },
+      { "id": "SEC-1", "title": "Security registration form", "what_to_provide": "Application for Registration to the Contract Security Program; organization screening valid before award.", "when": "at_closing", "kind": "mandatory", "points": null, "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Application for Registration (summary)" } },
+      { "id": "INS-1", "title": "Insurance letter", "what_to_provide": "Letter from a broker or insurer confirming $2,000,000 commercial general liability can be in place, Canada as additional insured.", "when": "at_closing", "kind": "mandatory", "points": null, "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Insurance requirements (summary)" } },
+      { "id": "CERT-1", "title": "Standard certifications", "what_to_provide": "Integrity list of names, Federal Contractors Program, Canadian supplier and former public servant declarations.", "when": "on_request", "kind": "certification", "points": null, "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Certifications (summary)" } },
+      { "id": "PSIB", "title": "Indigenous business attestation", "what_to_provide": "Only if you qualify: Indigenous Business Directory registration and attestations.", "when": "at_closing", "kind": "conditional", "points": null, "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Set-aside under the Procurement Strategy for Indigenous Business (summary)" } }
+    ],
+    "files_to_send": [
+      { "name": "Technical bid", "is_financial": false, "contents": ["Course certification (M1)", "Instructor certificates and Appendix X (M2)", "Appendix Y per instructor (M3)", "Streams bid and coverage"] },
+      { "name": "Financial bid", "is_financial": true, "contents": ["Annex B price per participant", "Each stream bid", "All three periods"] },
+      { "name": "Certifications", "is_financial": false, "contents": ["Security registration form", "Insurance broker letter", "Standard government declarations"] }
+    ],
+    "traps": [
+      { "title": "A price written in the technical bid", "detail": "Prices may appear only in the financial PDF.", "source": { "document": "5462734 - DDP.pdf", "page": 0, "quote": "Prices only in the financial section (summary)" } },
+      { "title": "An email attachment over 10 MB", "detail": "Attachments are capped at 10 MB per email.", "source": { "document": "5462734 - DDP.pdf", "page": 0, "quote": "Attachments limited to 10 MB (summary)" } },
+      { "title": "A certificate that expires before closing", "detail": "Program and instructor certificates must be valid on the closing date.", "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Valid as of the bid closing date (summary)" } },
+      { "title": "Fewer than six courses in Appendix Y", "detail": "Only Appendix Y is evaluated for M3; missing references fail it.", "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Canada evaluates only Appendix Y (summary)" } },
+      { "title": "A stream you cannot fully cover", "detail": "Bidding a stream means covering every site in it.", "source": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "Must cover every location in each stream (summary)" } },
+      { "title": "Submitting after 2:00 pm on closing day", "detail": "Late bids are refused.", "source": { "document": "5462734 - DDP.pdf", "page": 0, "quote": "Late bids will not be accepted (summary)" } }
+    ],
+    "verdict": "Go, if you can clear security in time"
+  },
+  "verification": {
+    "requirements.0": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "", "status": "sample" },
+    "requirements.1": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "", "status": "sample" },
+    "requirements.2": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "", "status": "sample" },
+    "requirements.3": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "", "status": "sample" },
+    "requirements.4": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "", "status": "sample" },
+    "requirements.5": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "", "status": "sample" },
+    "requirements.6": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "", "status": "sample" },
+    "requirements.7": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "", "status": "sample" },
+    "requirements.8": { "document": "5462734 - RFP.pdf", "page": 0, "quote": "", "status": "sample" }
+  }
+}
