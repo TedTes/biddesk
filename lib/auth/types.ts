@@ -31,7 +31,7 @@ export interface ServerAuthProvider {
 export interface AuthUI {
   /** Wraps the whole app (session context, scripts). */
   Provider: ComponentType<{ children: ReactNode }>;
-  /** Account menu with sign-out, for signed-in pages. */
+  /** Account menu with sign-out and the user's name, for signed-in pages. */
   UserMenu: ComponentType;
   SignInView: ComponentType;
   SignUpView: ComponentType;

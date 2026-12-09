@@ -1,13 +1,4 @@
-/** Public pages (share links, demo, login): logo back to the landing page, no app nav. */
+/** Public pages bring their own top bar: SiteHeader on sign-in, the pack bar on /p. */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <header className="top">
-        <a href="/" className="logo">
-          Bid<span>Desk</span>
-        </a>
-      </header>
-      {children}
-    </>
-  );
+  return <>{children}</>;
 }

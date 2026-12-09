@@ -12,5 +12,5 @@ export default async function SharedPackPage({ params }: { params: Promise<{ tok
   const { token } = await params;
   const pack = await loadPackByToken(token);
   if (!pack) notFound();
-  return <PackView pack={pack} mode="public" />;
+  return <PackView pack={pack} mode="public" shareToken={token} />;
 }

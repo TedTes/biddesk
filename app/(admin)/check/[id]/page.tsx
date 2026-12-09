@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AppShell from "@/components/AppShell";
 import { notFound } from "next/navigation";
 import { loadPack } from "@/lib/store";
 import CheckForm from "./CheckForm";
@@ -11,6 +12,7 @@ export default async function CheckPage({ params }: { params: Promise<{ id: stri
   if (!pack) notFound();
   const t = pack.tender;
   return (
+    <AppShell>
     <main className="band">
       <div className="wrap" style={{ display: "grid", gap: 18 }}>
         <div>
@@ -23,5 +25,6 @@ export default async function CheckPage({ params }: { params: Promise<{ id: stri
         <CheckForm packId={pack.id} slots={t.files_to_send.map((f) => ({ name: f.name, is_financial: f.is_financial }))} maxMb={t.max_attachment_mb} />
       </div>
     </main>
+    </AppShell>
   );
 }
