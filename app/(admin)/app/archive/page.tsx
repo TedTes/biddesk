@@ -1,5 +1,4 @@
-import Link from "next/link";
-import AppHeader from "@/components/AppHeader";
+import AppShell from "@/components/AppShell";
 import PackRows from "@/components/PackRows";
 import { todayToronto } from "@/lib/calendar";
 import { listPacks } from "@/lib/store";
@@ -13,15 +12,13 @@ export default async function Archive() {
     .sort((a, b) => (a.closing_date! < b.closing_date! ? 1 : -1));
 
   return (
-    <>
-      <AppHeader />
+    <AppShell>
       <main className="page">
         <div className="listhead">
-          <h1>Archive</h1>
-          <Link href="/app" className="mut small">← Open bid packs</Link>
+          <h1>Closed bids</h1>
         </div>
-        {closed.length === 0 ? <p className="mut">No closed bid packs yet.</p> : <PackRows packs={closed} today={today} />}
+        {closed.length === 0 ? <p className="mut">No closed bids yet. Bids move here after their closing date.</p> : <PackRows packs={closed} today={today} />}
       </main>
-    </>
+    </AppShell>
   );
 }

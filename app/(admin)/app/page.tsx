@@ -1,5 +1,4 @@
-import Link from "next/link";
-import AppHeader from "@/components/AppHeader";
+import AppShell from "@/components/AppShell";
 import PackRows from "@/components/PackRows";
 import { todayToronto } from "@/lib/calendar";
 import { hasApiKey } from "@/lib/extract";
@@ -14,27 +13,21 @@ export default async function Dashboard() {
   const all = await listPacks();
   // Closed packs move to the archive.
   const open = all.filter((p) => !p.closing_date || p.closing_date >= today).sort(byClosing);
-  const closed = all.length - open.length;
 
   return (
-    <>
-      <AppHeader />
+    <AppShell>
       <main className="page">
         <AnalyzeForm live={hasApiKey()} startOpen={all.length === 0} />
         <div className="listhead">
-          <h1>Bid packs</h1>
+          <h1>Open bids</h1>
           {open.length > 1 && <span className="mut small">Sorted by closing date</span>}
         </div>
         {open.length === 0 ? (
-          <p className="mut">No open bid packs. Use “+ New bid pack” to build one from a tender.</p>
+          <p className="mut">No open bids. Use “+ New bid pack” to build one from a tender. Closed bids move to Archive.</p>
         ) : (
           <PackRows packs={open} today={today} />
         )}
-        <p className="small mut archivelink">
-          Closed bids move to <Link href="/app/archive">Archive</Link>
-          {closed > 0 ? ` (${closed})` : ""}.
-        </p>
       </main>
-    </>
+    </AppShell>
   );
 }
