@@ -43,29 +43,44 @@ export default function AnalyzeForm({ live }: { live: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className="card" style={{ display: "grid", gap: 16 }}>
-      <div>
-        <label htmlFor="url" style={{ fontWeight: 700, display: "block", marginBottom: 6 }}>
-          CanadaBuys tender link
-        </label>
-        <input id="url" type="url" placeholder="https://canadabuys.canada.ca/en/tender-opportunities/tender-notice/…" value={url} onChange={(e) => setUrl(e.target.value)} disabled={busy} />
-      </div>
-      <div>
-        <label htmlFor="files" style={{ fontWeight: 700, display: "block", marginBottom: 6 }}>
-          Or upload the solicitation PDFs
-        </label>
-        <div className="drop">
-          <input id="files" type="file" accept="application/pdf" multiple disabled={busy} onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
-          {files.length > 0 && <p className="small mut" style={{ margin: "8px 0 0" }}>{files.map((f) => f.name).join(", ")}</p>}
-        </div>
-      </div>
-      <div className="row">
+    <form onSubmit={submit} className="newform">
+      <div className="pastebar">
+        <label htmlFor="url" className="sr">CanadaBuys tender link</label>
+        <input
+          id="url"
+          type="url"
+          placeholder="Paste a CanadaBuys tender link"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          disabled={busy}
+          autoComplete="off"
+        />
         <button className="btn" type="submit" disabled={busy || !live}>
-          {busy ? "Analyzing…" : "Build the bid pack"}
+          {busy ? "Building…" : "Build"}
         </button>
-        {busy && <span className="mut">{STAGES[stage]}. This takes 1 to 3 minutes.</span>}
-        {!live && <span className="mut small">Add ANTHROPIC_API_KEY to .env.local to analyze tenders.</span>}
       </div>
+
+      <div className="formfoot">
+        <label className="uplink">
+          <input type="file" accept="application/pdf" multiple disabled={busy} onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+          {files.length > 0 ? `${files.length} PDF${files.length === 1 ? "" : "s"}: ${files.map((f) => f.name).join(", ")}` : "or upload the tender PDFs"}
+        </label>
+        <a className="mut" href="https://canadabuys.canada.ca/en/tender-opportunities" target="_blank" rel="noopener noreferrer">
+          Find open tenders on CanadaBuys →
+        </a>
+      </div>
+
+      {busy && (
+        <div className="progress" role="status">
+          <ol>
+            {STAGES.map((s, i) => (
+              <li key={s} className={i < stage ? "done" : i === stage ? "now" : ""}>{s}</li>
+            ))}
+          </ol>
+          <span className="mut small">Takes 1 to 3 minutes.</span>
+        </div>
+      )}
+      {!live && <p className="mut small">Add ANTHROPIC_API_KEY to .env.local to analyze tenders.</p>}
       {error && <div className="err">{error}</div>}
     </form>
   );

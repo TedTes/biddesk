@@ -8,13 +8,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <>
       <header className="top">
-        <Link href="/app" className="logo">
-          Bid<span>Desk</span>
-        </Link>
-        <nav style={{ display: "flex", alignItems: "center" }}>
-          <Link href="/app" className="newpack" title="New bid pack" aria-label="New bid pack">+</Link>
-          <UserMenu />
-        </nav>
+        <div className="brand">
+          <Link href="/app" className="logo">
+            Bid<span>Desk</span>
+          </Link>
+          <Link href="/app#new" className="newpack" title="New bid pack" aria-label="New bid pack">
+            +
+          </Link>
+        </div>
+        <UserMenu />
       </header>
       {children}
     </>
