@@ -16,7 +16,10 @@ export interface PackSummary {
   created_at: string;
   title: string;
   buyer: string;
+  solicitation_number: string | null;
   closing_date: string | null;
+  /** Risk of each eligibility check ("ok" | "check" | "blocker"), for the verdict tag. */
+  risks: string[];
 }
 
 export function newId(): string {
@@ -138,18 +141,30 @@ export async function listPacks(limit = 50): Promise<PackSummary[]> {
     const sql = await db();
     const rows = await sql`
       SELECT id, created_at, data->'tender'->>'title' AS title, data->'tender'->>'buyer' AS buyer,
-             data->'tender'->>'closing_date' AS closing_date
+             data->'tender'->>'solicitation_number' AS solicitation_number,
+             data->'tender'->>'closing_date' AS closing_date,
+             jsonb_path_query_array(data, '$.tender.eligibility_checks[*].risk') AS risks
       FROM packs ORDER BY created_at DESC LIMIT ${limit}`;
     return rows.map((r) => ({
       id: r.id as string,
       created_at: new Date(r.created_at as string).toISOString(),
       title: r.title as string,
       buyer: r.buyer as string,
+      solicitation_number: (r.solicitation_number as string | null) ?? null,
       closing_date: (r.closing_date as string | null) ?? null,
+      risks: (r.risks as string[] | null) ?? [],
     }));
   }
   return (await readAllFiles())
     .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
     .slice(0, limit)
-    .map((p) => ({ id: p.id, created_at: p.created_at, title: p.tender.title, buyer: p.tender.buyer, closing_date: p.tender.closing_date }));
+    .map((p) => ({
+      id: p.id,
+      created_at: p.created_at,
+      title: p.tender.title,
+      buyer: p.tender.buyer,
+      solicitation_number: p.tender.solicitation_number ?? null,
+      closing_date: p.tender.closing_date,
+      risks: (p.tender.eligibility_checks ?? []).map((c) => c.risk),
+    }));
 }
