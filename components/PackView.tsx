@@ -1,11 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { buildCalendar, label, todayToronto } from "@/lib/calendar";
-import { loadPack } from "@/lib/store";
-import type { VerifiedSource } from "@/lib/types";
+import type { Pack, VerifiedSource } from "@/lib/types";
 import { verificationSummary } from "@/lib/verify";
-
-export const dynamic = "force-dynamic";
+import CopyShareLink from "./CopyShareLink";
 
 const WHEN: Record<string, string> = { at_closing: "With the bid", on_request: "On request", after_award: "After award", unclear: "Check tender" };
 const STATUS: Record<string, string> = { verified: "Quote found in source", approximate: "Close match in source", not_found: "Not found: check by hand", sample: "Sample data, not checked" };
@@ -25,10 +22,11 @@ function Src({ v }: { v?: VerifiedSource }) {
   );
 }
 
-export default async function PackPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const pack = await loadPack(id);
-  if (!pack) notFound();
+/**
+ * The bid pack. "admin" adds the Excel download, final check and share link;
+ * "public" (share links and the demo) is read-only with no links into the app.
+ */
+export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode: "admin" | "public"; shareToken?: string | null }) {
   const t = pack.tender;
   const v = pack.verification;
   const today = todayToronto();
@@ -56,8 +54,13 @@ export default async function PackPage({ params }: { params: Promise<{ id: strin
             <div className="r"><b>{closing ? `${closing.day}${t.closing_time ? ", " + t.closing_time : ""}` : "Date unclear"}</b><span>closing deadline</span></div>
           </div>
           <div className="row" style={{ marginTop: 18 }}>
-            <a className="btn" href={`/api/export/${pack.id}`}>Download checklist (Excel)</a>
-            <Link className="btn ghost" href={`/check/${pack.id}`}>Check finished bid files</Link>
+            {mode === "admin" && (
+              <>
+                <a className="btn" href={`/api/export/${pack.id}`}>Download checklist (Excel)</a>
+                <Link className="btn ghost" href={`/check/${pack.id}`}>Check finished bid files</Link>
+                {shareToken && <CopyShareLink token={shareToken} />}
+              </>
+            )}
             {!pack.sample && (
               <span className="small mut">
                 Sources: {sum.verified} of {sum.total} quotes found in the documents
