@@ -2,17 +2,17 @@
 const nextConfig = {
   serverExternalPackages: ["unpdf", "exceljs"],
   experimental: { serverActions: { bodySizeLimit: "50mb" } },
-  // Static marketing pages: public/landing.html at / and public/sample.html at /sample.
+  // Static landing page: public/landing.html at /.
   async rewrites() {
-    return {
-      beforeFiles: [
-        { source: "/", destination: "/landing.html" },
-        { source: "/sample", destination: "/sample.html" },
-      ],
-    };
+    return { beforeFiles: [{ source: "/", destination: "/landing.html" }] };
   },
   async redirects() {
-    return [{ source: "/pack/sample", destination: "/sample", permanent: true }];
+    // The sample is a real shared pack. Temporary redirects, so the target can change later.
+    const SAMPLE = "/p/Msu6Uura-X6D8y3KG2iQag";
+    return [
+      { source: "/sample", destination: SAMPLE, permanent: false },
+      { source: "/pack/sample", destination: SAMPLE, permanent: false },
+    ];
   },
 };
 export default nextConfig;

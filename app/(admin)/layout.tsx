@@ -13,7 +13,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </Link>
         <nav style={{ display: "flex", alignItems: "center" }}>
           <Link href="/app">New analysis</Link>
-          <a href="/sample">Sample pack</a>
           <UserMenu />
         </nav>
       </header>

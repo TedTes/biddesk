@@ -25,6 +25,7 @@ export default async function Home() {
       <section className="band alt">
         <div className="wrap">
           <h2>Recent packs</h2>
+          {packs.length === 0 && <p className="mut">No packs yet.</p>}
           <div className="list">
             {packs.map((p) => (
               <Link key={p.id} href={`/pack/${p.id}`}>
@@ -32,10 +33,6 @@ export default async function Home() {
                 <span className="mut small">{p.closing_date ? `Closes ${p.closing_date}` : p.buyer}</span>
               </Link>
             ))}
-            <a href="/sample">
-              <span>Sample pack: first aid training</span>
-              <span className="mut small">No key needed</span>
-            </a>
           </div>
         </div>
       </section>

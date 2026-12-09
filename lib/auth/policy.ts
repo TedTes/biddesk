@@ -12,7 +12,7 @@ export const AUTH_ROUTES = {
 } as const;
 
 /**
- * Signed-in users only. Everything else is public: / (landing), /sample, /p/<share_token>,
+ * Signed-in users only. Everything else is public: / (landing), /sample (redirect), /p/<share_token>,
  * sign-in and sign-up. Pack pages and the Excel export are protected too, so a pack id is
  * never a way in; prospects see packs only through share links.
  */

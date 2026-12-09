@@ -3,7 +3,6 @@ import path from "path";
 import { randomBytes } from "crypto";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import type { Pack } from "./types";
-import samplePack from "@/data/sample-pack.json";
 
 /**
  * Packs live in Postgres when DATABASE_URL (or POSTGRES_URL, set by the Vercel Neon
@@ -11,8 +10,6 @@ import samplePack from "@/data/sample-pack.json";
  *
  * Table: packs (id, share_token, created_at, data jsonb). data is the whole Pack.
  */
-
-export const SAMPLE = samplePack as unknown as Pack;
 
 export interface PackSummary {
   id: string;
@@ -103,7 +100,6 @@ export async function savePack(p: Pack, shareToken = newShareToken()): Promise<s
 
 /** Loads a pack and its share token by id (admin views). */
 export async function loadPackRecord(id: string): Promise<{ pack: Pack; shareToken: string | null } | null> {
-  if (id === "sample") return { pack: SAMPLE, shareToken: null };
   if (!ID.test(id)) return null;
   if (dbUrl()) {
     const sql = await db();

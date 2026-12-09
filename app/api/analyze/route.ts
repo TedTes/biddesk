@@ -18,7 +18,7 @@ export const maxDuration = 300;
 export async function POST(req: Request) {
   if (!hasApiKey()) {
     return NextResponse.json(
-      { error: "No ANTHROPIC_API_KEY is set, so only the sample pack is available. Add a key to .env.local and restart." },
+      { error: "No ANTHROPIC_API_KEY is set. Add a key to .env.local and restart." },
       { status: 400 },
     );
   }

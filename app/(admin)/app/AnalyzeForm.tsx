@@ -64,7 +64,7 @@ export default function AnalyzeForm({ live }: { live: boolean }) {
           {busy ? "Analyzing…" : "Build the bid pack"}
         </button>
         {busy && <span className="mut">{STAGES[stage]}. This takes 1 to 3 minutes.</span>}
-        {!live && <span className="mut small">Add ANTHROPIC_API_KEY to .env.local to analyze real tenders. The sample pack works without it.</span>}
+        {!live && <span className="mut small">Add ANTHROPIC_API_KEY to .env.local to analyze tenders.</span>}
       </div>
       {error && <div className="err">{error}</div>}
     </form>

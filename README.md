@@ -18,14 +18,14 @@ cp .env.example .env.local      # then put your key in ANTHROPIC_API_KEY
 npm run dev                      # http://localhost:3000
 ```
 
-Without a key the app still runs: open **Sample pack** (first aid training tender) and the final check.
+Without a key the app still runs, but analysis is off.
 
 ## Routes
 
 | Path | Who | What |
 |---|---|---|
 | `/` | public | static landing page (`public/landing.html`) |
-| `/sample` | public | static sample page (`public/sample.html`) |
+| `/sample` | public | redirects to the shared first-aid pack (`/p/Msu6Uura-X6D8y3KG2iQag`) |
 | `/p/<share_token>` | public | one pack, read-only, no links into the app |
 | `/sign-in`, `/sign-up` | public | Clerk sign-in; only allowlisted emails get an account |
 | `/app`, `/pack/<id>`, `/check/<id>` | admin | analyze form, full pack, final check |
@@ -84,7 +84,6 @@ app/(admin)/app/page.tsx     input form + recent packs
 app/(admin)/pack/[id]/       the bid pack (admin view, share link)
 app/(admin)/check/[id]/      final package check
 app/(public)/p/[token]/      shared read-only pack
-public/sample.html           sample page served at /sample
 components/PackView.tsx      the pack, in admin or public mode
 lib/store.ts                 Postgres or JSON-file storage
 app/api/analyze/route.ts     fetch or read PDFs -> Claude -> verify -> save
@@ -97,7 +96,6 @@ lib/types.ts                 the schema (edit here to change what is extracted)
 lib/verify.ts                citation checking
 lib/calendar.ts              business-day calendar
 lib/checker.ts               final package rules
-data/sample-pack.json        sample pack shown without a key
 ```
 
 ## Tests
@@ -114,7 +112,6 @@ npm run typecheck
 - Some tenders (e.g. TBIPS, SAP Business Network) send documents only to invited suppliers; the link will return just the notice text. Upload the documents instead.
 - Every allowed user sees every pack; there are no per-user or per-team packs yet.
 - Anyone with a share link can view that pack. There is no way to revoke a link yet short of deleting the row.
-- The sample pack was written by hand from a summary of the first-aid tender; its sources are marked "Sample" and are not verified quotes.
 
 ## Next steps
 

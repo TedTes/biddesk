@@ -2,6 +2,7 @@ import { rmSync } from "fs";
 import os from "os";
 import path from "path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Pack } from "../lib/types";
 
 describe("share tokens (file store)", () => {
   const dir = path.join(os.tmpdir(), `biddesk-share-${Date.now()}`);
@@ -13,9 +14,12 @@ describe("share tokens (file store)", () => {
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
   it("loads a pack by its token and not by a wrong one", async () => {
-    const { SAMPLE, loadPackByToken, loadPackRecord, newId, savePack } = await import("../lib/store");
+    const { loadPackByToken, loadPackRecord, newId, savePack } = await import("../lib/store");
     const id = newId();
-    const token = await savePack({ ...SAMPLE, id, sample: false });
+    const token = await savePack({
+      id, created_at: new Date().toISOString(), input: { documents: [] }, sample: false, notes: [],
+      tender: { title: "Test tender" } as Pack["tender"], verification: {},
+    });
     expect(token).toMatch(/^[A-Za-z0-9_-]{22}$/);
     expect((await loadPackByToken(token))?.id).toBe(id);
     expect((await loadPackRecord(id))?.shareToken).toBe(token);
