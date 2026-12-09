@@ -1,7 +1,8 @@
-import { ClerkProvider, SignIn, SignUp, UserButton } from "@clerk/nextjs";
+import { ClerkProvider, SignIn, SignUp } from "@clerk/nextjs";
 import type { ReactNode } from "react";
 import { AUTH_ROUTES } from "../../policy";
 import type { AuthUI } from "../../types";
+import ClerkUserMenu from "./UserMenu";
 
 export const clerkUI: AuthUI = {
   Provider: ({ children }: { children: ReactNode }) => (
@@ -14,7 +15,7 @@ export const clerkUI: AuthUI = {
       {children}
     </ClerkProvider>
   ),
-  UserMenu: () => <UserButton />,
+  UserMenu: ClerkUserMenu,
   SignInView: () => <SignIn />,
   SignUpView: () => <SignUp />,
 };
