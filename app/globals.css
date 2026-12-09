@@ -9,6 +9,9 @@ h2{font-size:clamp(22px,2.8vw,30px);margin-bottom:14px}
 .top nav{display:flex;gap:18px}
 .top nav a{text-decoration:none;color:var(--mut)}
 .top nav a:hover{color:var(--ink)}
+.top nav a.newpack{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--rule);border-radius:4px;color:var(--ink);font-size:22px;line-height:1}
+.top nav a.newpack:hover{border-color:var(--red);color:var(--red)}
+.top nav a.newpack:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .logo{font-weight:700;font-size:19px;text-decoration:none}
 .logo span{color:var(--red)}
 .band{padding:clamp(22px,3.4vw,44px) max(5vw,16px)}

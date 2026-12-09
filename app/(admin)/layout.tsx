@@ -12,7 +12,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           Bid<span>Desk</span>
         </Link>
         <nav style={{ display: "flex", alignItems: "center" }}>
-          <Link href="/app">New analysis</Link>
+          <Link href="/app" className="newpack" title="New bid pack" aria-label="New bid pack">+</Link>
           <UserMenu />
         </nav>
       </header>
