@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
+/** Share-link icon button: copies the public /p/ link. */
 export default function CopyShareLink({ token }: { token: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const url = typeof window === "undefined" ? `/p/${token}` : `${window.location.origin}/p/${token}`;
 
   async function copy() {
     try {
@@ -16,13 +16,17 @@ export default function CopyShareLink({ token }: { token: string }) {
     setTimeout(() => setState("idle"), 2500);
   }
 
+  const tip = state === "copied" ? "Link copied. Anyone with it can view this pack." : state === "failed" ? `Copy failed: ${typeof window === "undefined" ? "" : window.location.origin}/p/${token}` : "";
+
   return (
-    <>
-      <button type="button" className="btn ghost" onClick={copy}>
-        {state === "copied" ? "Link copied" : "Copy share link"}
+    <span className="sharewrap">
+      <button type="button" className="iconbtn" onClick={copy} aria-label="Copy share link" title="Copy share link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
       </button>
-      {state === "failed" && <input type="text" readOnly value={url} onFocus={(e) => e.currentTarget.select()} style={{ maxWidth: 340 }} aria-label="Share link" />}
-      <span className="small mut" aria-live="polite">{state === "copied" ? "Anyone with the link can view this pack." : ""}</span>
-    </>
+      <span className={`toast${tip ? " show" : ""}`} role="status" aria-live="polite">{tip}</span>
+    </span>
   );
 }
