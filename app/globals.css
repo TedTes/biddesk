@@ -210,14 +210,34 @@ input::placeholder{color:var(--mut)}
 .file h3{margin-bottom:8px}
 .file ul{margin:0;padding-left:18px;color:var(--mut);font-size:15px}
 
-/* calendar strip */
-.strip{list-style:none;margin:0;padding:0 0 6px;display:flex;gap:12px;overflow-x:auto}
-.step{flex:1 0 170px;background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:16px}
-.step b{display:block;font-size:24px;line-height:1.1}
-.step .wd{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
-.step p{margin:0;font-size:14px}
-.step.key{border-color:#6b3326}
-.step.key b{color:var(--red)}
+
+/* calendar tab: month grid + detail panel */
+.calwrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.calmonths{display:flex;flex-direction:column;gap:12px;width:min(100%,360px)}
+.calmonth{background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.calmonth h3{font-size:15px;margin-bottom:10px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calwd{font-size:11px;color:var(--mut);text-align:center;padding-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.calday{display:grid;place-items:center;aspect-ratio:1;min-height:36px;border-radius:8px;font-size:14px;color:var(--mut);border:1px solid transparent;font:inherit;font-size:14px;background:transparent}
+.calday.past{opacity:.45}
+.calday.today{border-color:var(--ink);color:var(--ink)}
+button.calday{cursor:pointer;font-weight:700;transition:transform .15s cubic-bezier(.2,.7,.2,1),box-shadow .2s,background-color .2s}
+button.calday:hover{transform:scale(1.08)}
+.calday.step{background:var(--ck-bg);color:var(--ck-fg)}
+.calday.key{background:var(--no-bg);color:var(--no-fg)}
+.calday.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--red)}
+.calday.step.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ck-fg)}
+.callegend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0}
+.callegend span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:12px;height:12px;border-radius:3px;display:inline-block}
+.lg.key{background:var(--no-bg);border:1px solid var(--no-fg)}.lg.step{background:var(--ck-bg);border:1px solid var(--ck-fg)}.lg.today{border:1px solid var(--ink)}
+.caldetail{flex:1 1 260px;max-width:420px;position:sticky;top:130px;animation:rise .35s cubic-bezier(.2,.7,.2,1) both}
+.cd-date{margin:0 0 10px;font-size:30px;font-weight:700;line-height:1.1}
+.cd-date.key{color:var(--red)}
+.cd-text{margin:0 0 10px;font-size:15px}
+.cd-nav{display:flex;gap:8px;margin-top:16px}
+.cd-nav .btn{flex:1;min-height:40px;padding:0 10px;font-size:14px}
+@media (max-width:900px){.caldetail{position:static;max-width:none}}
 
 /* final check page */
 .tbl{border:1px solid var(--rule);border-radius:10px;background:var(--pan);overflow-x:auto}
@@ -334,8 +354,8 @@ body{background:radial-gradient(900px 520px at 85% -8%,rgba(236,106,80,.09),tran
 .np-row input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(236,106,80,.15);outline:none}
 
 /* pack overview */
-.files .card,.step{transition:transform .2s var(--ease),border-color .2s}
-.files .card:hover,.step:hover{transform:translateY(-3px);border-color:#5a524b}
+.files .card{transition:transform .2s var(--ease),border-color .2s}
+.files .card:hover{transform:translateY(-3px);border-color:#5a524b}
 [role=tabpanel]:not([hidden]) .ic{animation:pop .45s var(--ease) both}
 [role=tabpanel]:not([hidden]) .lrow:nth-child(1) .ic{animation-delay:150ms}
 [role=tabpanel]:not([hidden]) .lrow:nth-child(2) .ic{animation-delay:210ms}
@@ -355,9 +375,5 @@ details[open]::details-content{block-size:auto}
 .lrow summary:hover .lr-text{transform:translateX(3px)}
 
 /* calendar: a line runs through the steps */
-.strip{position:relative}
-.step{position:relative}
-.step:not(:last-child)::after{content:"";position:absolute;top:30px;right:-13px;width:14px;height:2px;background:var(--rule)}
-.step.key:not(:last-child)::after{background:#6b3326}
 
-@media (prefers-reduced-motion:reduce){.prow:hover,.files .card:hover,.step:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.prow:hover,.files .card:hover{transform:none}}

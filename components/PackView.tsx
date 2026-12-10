@@ -3,6 +3,7 @@ import { buildCalendar, label, todayToronto } from "@/lib/calendar";
 import { closingInfo } from "@/lib/status";
 import type { Pack, VerifiedSource } from "@/lib/types";
 import { verificationSummary } from "@/lib/verify";
+import CalendarView from "./CalendarView";
 import CopyShareLink from "./CopyShareLink";
 import PackTabs from "./PackTabs";
 
@@ -218,18 +219,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       {cal.length === 0 ? (
         <p className="mut">The closing date is not clear in the tender. Check the notice.</p>
       ) : (
-        <ol className="strip stagger">
-          {cal.map((s, i) => {
-            const l = label(s.date);
-            return (
-              <li className={`step${s.key ? " key" : ""}`} key={i}>
-                <b>{l.day}</b>
-                <span className="wd">{l.weekday}</span>
-                <p>{s.text}</p>
-              </li>
-            );
-          })}
-        </ol>
+        <CalendarView steps={cal} today={today} />
       )}
       {t.questions_rule && <p className="small mut foot">Questions: {t.questions_rule}</p>}
     </>
