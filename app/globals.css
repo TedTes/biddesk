@@ -41,17 +41,53 @@ input::placeholder{color:var(--mut)}
 .username{font-size:13px;color:var(--mut);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* app shell: left sidebar */
-.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px;padding:22px 16px 16px;background:var(--bar);border-right:1px solid var(--rule)}
-.side .logo{padding:0 10px}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;transition:grid-template-columns .28s cubic-bezier(.2,.7,.2,1)}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;padding:18px 14px 14px;background:var(--bar);border-right:1px solid var(--rule);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:10px}
+.sidetoggle{width:34px;height:34px;border-color:transparent;color:var(--mut)}
+.sidetoggle:hover{color:var(--ink)}
+.sidetoggle .chev{transition:transform .28s cubic-bezier(.2,.7,.2,1);transform-origin:14px 12px}
+.shell.collapsed .sidetoggle .chev{transform:scaleX(-1)}
 .newbtn{width:100%;gap:6px}
 .logo-mark{display:none}
 .sidenav{display:grid;gap:2px}
 .sidenav a{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:8px;color:var(--mut);text-decoration:none;font-weight:500}
 .sidenav a:hover{color:var(--ink);background:var(--pan)}
 .sidenav a.on{color:var(--ink);background:var(--pan)}
+.cnt-b{margin-left:auto;font-size:12px;font-weight:700;color:var(--mut);background:#2a2622;border-radius:999px;padding:1px 8px;min-width:24px;text-align:center}
+.sidenav a.on .cnt-b{background:var(--rule);color:var(--ink)}
+.subnav{display:grid;gap:1px;margin:2px 0 6px 22px;padding-left:10px;border-left:1px solid var(--rule)}
+.sidenav .subnav a{min-height:34px;font-size:14px;padding:0 10px}
+.sidenav .subnav a::before{display:none}
+.subnav a.zero{opacity:.5}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--mut);position:relative}
+.dot.go{background:var(--go-fg)}.dot.check{background:var(--ck-fg)}.dot.no{background:var(--no-fg)}
+.dot.urgent{background:var(--red)}
+.dot.urgent::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--red);animation:ping 1.8s ease-out infinite}
+.soonlist{display:grid;gap:1px;margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
+.soonlist h3{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:0 12px 6px}
+.sidenav .soonlist a{min-height:36px;font-size:14px;font-weight:400}
+.sidenav .soonlist a::before{display:none}
+.st-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-d{font-size:12px;font-weight:700;color:var(--mut)}
+.st-d.urgent{color:var(--red)}
 .side-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--rule)}
 .shell-main .page{margin:0;padding-left:40px;padding-right:40px}
+.fchip{display:inline-flex;align-items:center;gap:6px;color:var(--ink);background:var(--pan);border:1px solid var(--rule);border-radius:999px;padding:1px 4px 1px 10px;font-size:14px}
+.fchip a{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;text-decoration:none;color:var(--mut)}
+.fchip a:hover{background:var(--rule);color:var(--ink)}
+/* collapsed: the same icon rail as on phones */
+.shell.collapsed{grid-template-columns:64px minmax(0,1fr)}
+.shell.collapsed .side{align-items:center;gap:14px;padding:16px 8px 12px}
+.shell.collapsed .side-top{flex-direction:column;padding:0;gap:10px}
+.shell.collapsed .logo-full{display:none}.shell.collapsed .logo-mark{display:inline}
+.shell.collapsed .sl,.shell.collapsed .subnav,.shell.collapsed .soonlist,.shell.collapsed .cnt-b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.shell.collapsed .newbtn{width:44px;height:44px;min-height:44px;padding:0}
+.shell.collapsed .sidenav{gap:6px}
+.shell.collapsed .sidenav a{width:44px;height:44px;padding:0;justify-content:center}
+.shell.collapsed .sidenav a::before{left:-10px}
+.shell.collapsed .side-foot{padding:12px 0 0;display:flex;justify-content:center;align-self:stretch}
+.shell.collapsed .username{display:none}
 
 /* dashboard: new pack panel */
 .newpanel{background:var(--pan);border:1px solid var(--rule);border-radius:10px;padding:20px;margin-bottom:36px;display:grid;gap:10px}
@@ -206,17 +242,19 @@ tr:last-child td{border-bottom:0}
   :root{--pad:16px}
   .page{padding-top:20px}
   .hright{gap:10px}
-  /* sidebar becomes an icon rail, still on the left */
-  .shell{grid-template-columns:60px minmax(0,1fr)}
-  .side{width:60px;align-items:center;gap:14px;padding:16px 8px 12px}
-  .side .logo{padding:0}
-  .logo-full{display:none}.logo-mark{display:inline}
-  .sl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .newbtn{width:44px;height:44px;min-height:44px;padding:0}
-  .sidenav{gap:6px}
-  .sidenav a{width:44px;height:44px;padding:0;justify-content:center}
-  .side-foot{padding:12px 0 0;display:flex;justify-content:center;align-self:stretch}
-  .username{display:none}
+  /* sidebar is always the icon rail; no toggle */
+  .shell{grid-template-columns:64px minmax(0,1fr)}
+  .shell .side{align-items:center;gap:14px;padding:16px 8px 12px}
+  .shell .side-top{flex-direction:column;padding:0;gap:10px}
+  .shell .logo-full{display:none}.shell .logo-mark{display:inline}
+  .shell .sl,.shell .subnav,.shell .soonlist,.shell .cnt-b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .shell .newbtn{width:44px;height:44px;min-height:44px;padding:0}
+  .shell .sidenav{gap:6px}
+  .shell .sidenav a{width:44px;height:44px;padding:0;justify-content:center}
+  .shell .sidenav a::before{left:-10px}
+  .shell .side-foot{padding:12px 0 0;display:flex;justify-content:center;align-self:stretch}
+  .shell .username{display:none}
+  .sidetoggle{display:none}
   .shell-main .page{padding-left:var(--pad);padding-right:var(--pad)}
   .np-row{flex-wrap:wrap}.np-row input{flex-basis:100%}.np-row .btn{flex:1}
   .prow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 16px}
@@ -282,7 +320,7 @@ body{background:radial-gradient(900px 520px at 85% -8%,rgba(236,106,80,.09),tran
 
 /* sidebar: marker slides in on the active item */
 .sidenav a{position:relative;transition:color .2s,background-color .2s}
-.sidenav a::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--red);transform:scaleY(0);transition:transform .3s var(--ease)}
+.sidenav a::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--red);transform:scaleY(0);transition:transform .3s var(--ease)}
 .sidenav a.on::before{transform:scaleY(1)}
 .sidenav a svg{transition:transform .2s var(--ease)}
 .sidenav a:hover svg{transform:translateY(-1px) scale(1.08)}
@@ -334,4 +372,3 @@ details[open]::details-content{block-size:auto}
 .step.key:not(:last-child)::after{background:#6b3326}
 
 @media (prefers-reduced-motion:reduce){.prow:hover,.stats .card:hover,.files .card:hover,.step:hover,.closes:hover{transform:none}.verdict::after{display:none}}
-@media (max-width:640px){.sidenav a::before{left:-8px}}
