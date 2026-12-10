@@ -33,10 +33,17 @@ function months(steps: CalStep[]): Date[] {
 
 /**
  * Header calendar button. Opens a popover under the button (a bottom sheet on phones) with the
- * month grid, the dated steps and one "Add to my calendar" button that downloads the .ics.
+ * month grid, a card for the selected date (← / → step between dated steps) and one
+ * "Add to my calendar" button that downloads the .ics.
  */
 export default function CalendarPopover({ steps, today, icsHref }: { steps: CalStep[]; today: string; icsHref: string }) {
   const [open, setOpen] = useState(false);
+  const byDate = new Map<string, CalStep[]>();
+  steps.forEach((s) => byDate.set(s.date, [...(byDate.get(s.date) ?? []), s]));
+  const dated = [...byDate.keys()].sort();
+  const upcoming = dated.find((d) => d >= today) ?? dated[dated.length - 1];
+  const [sel, setSel] = useState(upcoming);
+  const grid = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -64,8 +71,31 @@ export default function CalendarPopover({ steps, today, icsHref }: { steps: CalS
     };
   }, [open, place, close]);
 
-  const byDate = new Map<string, CalStep[]>();
-  steps.forEach((s) => byDate.set(s.date, [...(byDate.get(s.date) ?? []), s]));
+  const openPop = () => {
+    setSel(upcoming);
+    setOpen(true);
+  };
+
+  // Move between dated steps; any date can be selected from the grid.
+  const prev = [...dated].reverse().find((d) => d < sel);
+  const next = dated.find((d) => d > sel);
+  const all = months(steps).flatMap((m) => {
+    const n = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 0)).getUTCDate();
+    return Array.from({ length: n }, (_, i) => isoOf(new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth(), i + 1))));
+  });
+
+  function gridKey(e: React.KeyboardEvent) {
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const i = all.indexOf(sel) + by;
+    if (i < 0 || i >= all.length) return;
+    setSel(all[i]);
+    requestAnimationFrame(() => grid.current?.querySelector<HTMLButtonElement>(`[data-d="${all[i]}"]`)?.focus());
+  }
+
+  const selSteps = byDate.get(sel) ?? [];
+  const selKey = selSteps.some((x) => x.key);
 
   const sheet = (
     <div className="calpop-layer">
@@ -96,18 +126,27 @@ export default function CalendarPopover({ steps, today, icsHref }: { steps: CalS
           return (
             <div className="pmonth" key={isoOf(m)}>
               <h3>{m.toLocaleDateString("en-CA", { month: "long", year: "numeric", timeZone: "UTC" })}</h3>
-              <div className="pgrid">
+              <div className="pgrid" role="grid" onKeyDown={gridKey} ref={grid}>
                 {WEEK.map((w) => (
                   <span className="pwd" key={w} aria-hidden="true">{w}</span>
                 ))}
                 {cells.map((c, i) => {
                   if (!c) return <span key={`e${i}`} />;
-                  const s = byDate.get(c);
-                  const cls = ["pday", s ? (s.some((x) => x.key) ? "key" : "step") : "", c === today ? "today" : "", c < today ? "past" : ""].filter(Boolean).join(" ");
+                  const st = byDate.get(c);
+                  const cls = ["pday", st ? (st.some((x) => x.key) ? "key" : "step") : "", c === today ? "today" : "", c < today ? "past" : "", c === sel ? "sel" : ""].filter(Boolean).join(" ");
                   return (
-                    <span key={c} className={cls} title={s?.map((x) => x.text).join(" ")}>
+                    <button
+                      type="button"
+                      key={c}
+                      data-d={c}
+                      className={cls}
+                      tabIndex={c === sel ? 0 : -1}
+                      aria-pressed={c === sel}
+                      aria-label={`${fmt(c, { weekday: "long", month: "long", day: "numeric" })}${st ? `: ${st.map((x) => x.text).join(" ")}` : ""}`}
+                      onClick={() => setSel(c)}
+                    >
                       {Number(c.slice(8))}
-                    </span>
+                    </button>
                   );
                 })}
               </div>
@@ -120,14 +159,19 @@ export default function CalendarPopover({ steps, today, icsHref }: { steps: CalS
           <span><i className="lg today" /> Today</span>
         </p>
 
-        <ol className="psteps">
-          {steps.map((s, i) => (
-            <li key={i} className={s.key ? "key" : undefined}>
-              <b>{s.date === today ? "Today" : fmt(s.date, { weekday: "short", month: "short", day: "numeric" })}</b>
-              <span>{s.text}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="pdetail" aria-live="polite">
+          <div className="pd-top">
+            <b className={selKey ? "acc" : undefined}>
+              {sel === today ? "Today · " : ""}
+              {fmt(sel, { weekday: "short", month: "short", day: "numeric" })}
+            </b>
+            <span className="pd-nav">
+              <button type="button" className="iconbtn" onClick={() => prev && setSel(prev)} disabled={!prev} aria-label="Previous dated step">←</button>
+              <button type="button" className="iconbtn" onClick={() => next && setSel(next)} disabled={!next} aria-label="Next dated step">→</button>
+            </span>
+          </div>
+          {selSteps.length ? selSteps.map((x, i) => <p key={i}>{x.text}</p>) : <p className="mut">Nothing due</p>}
+        </div>
 
         <a className="btn calpop-add" href={icsHref} download onClick={() => setTimeout(close, 300)}>
           Add to my calendar
@@ -146,7 +190,7 @@ export default function CalendarPopover({ steps, today, icsHref }: { steps: CalS
         data-tip="Bid dates"
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => (open ? close() : setOpen(true))}
+        onClick={() => (open ? close() : openPop())}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="3" y="5" width="18" height="16" rx="2" />
