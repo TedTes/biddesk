@@ -4,7 +4,6 @@ import { closingInfo } from "@/lib/status";
 import type { Pack, VerifiedSource } from "@/lib/types";
 import { verificationSummary } from "@/lib/verify";
 import CopyShareLink from "./CopyShareLink";
-import CountUp from "./CountUp";
 import PackTabs from "./PackTabs";
 
 const WHEN: Record<string, string> = { at_closing: "With the bid", on_request: "Before award", after_award: "After award", unclear: "Check tender" };
@@ -39,16 +38,16 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
   const sum = verificationSummary(v);
   const c = closingInfo(t.closing_date, today);
   const admin = mode === "admin";
-  // The card follows the verdict line itself, so a "Go, if…" verdict is never shown in red.
-  const blocked = /^\s*(no\b|not\b|don.?t|skip|avoid)/i.test(t.verdict);
   const byEmail = /e-?mail/i.test(t.submission_method);
   const nFiles = t.files_to_send.length;
 
   const closingText = c.closed
     ? `Closed ${c.day}`
     : c.day
-      ? `Closes ${c.day}, ${c.days} day${c.days === 1 ? "" : "s"} left`
+      ? `Closes ${c.day}${t.closing_time ? `, ${t.closing_time}` : ""} · ${c.days} day${c.days === 1 ? "" : "s"} left`
       : "Closing date unclear";
+
+  const closeEl = <b className={c.closed ? undefined : "acc"}>{closingText}</b>;
 
   const download = (cls: string) =>
     admin ? (
@@ -64,11 +63,8 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       </Link>
       <div className="pb-title">
         <h1 title={t.title}>{t.title}</h1>
-        <p>
-          {[t.buyer, t.solicitation_number].filter(Boolean).join(" · ")}
-          {" · "}
-          <b className={c.closed ? undefined : "acc"}>{closingText}</b>
-        </p>
+        <p>{[t.buyer, t.solicitation_number].filter(Boolean).join(" · ")}</p>
+        <p className="pb-close-m">{closeEl}</p>
       </div>
       <div className="pb-actions">
         {shareToken && <CopyShareLink token={shareToken} />}
@@ -82,28 +78,14 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       {pack.notes.map((n, i) => (
         <div className="note" key={i}>{n}</div>
       ))}
-      <div className="ov-top stagger">
-        <div className={`card verdict${blocked ? " no" : ""}`}>
-          <span className="lbl">Verdict</span>
-          <p className="vline">{t.verdict}</p>
-          <p className="vsub">{[t.winner_short || t.selection_method, t.term_short].filter(Boolean).join(" · ")}</p>
-        </div>
-        <div className="card closes">
-          <span className="lbl mut">Closes</span>
-          <p className="cdate">{c.day ?? "Unclear"}</p>
-          <p className="mut small">
-            {[t.closing_time, c.closed ? "closed" : c.days != null ? `${c.days} business day${c.days === 1 ? "" : "s"} left` : null].filter(Boolean).join(" · ")}
-          </p>
-        </div>
+      <div className="tabhead">
+        <h2>Can you bid?</h2>
+        {sum.total > 0 && (
+          <span className="small okc">
+            {sum.verified}/{sum.total} sources verified
+          </span>
+        )}
       </div>
-      <div className="stats stagger">
-        <div className="card"><b><CountUp to={t.requirements.length} /></b><span>requirements</span></div>
-        <div className="card"><b><CountUp to={t.traps.length} /></b><span>ways to be rejected</span></div>
-        <div className="card"><b><CountUp to={nFiles} /></b><span>files to send</span></div>
-        <div className="card"><b><CountUp to={sum.verified} />/{sum.total}</b><span>sources verified</span></div>
-      </div>
-
-      <h2>Can you bid?</h2>
       <div className="lrows stagger">
         {t.eligibility_checks.map((x, i) => {
           const src = v[`eligibility_checks.${i}`];
@@ -122,7 +104,15 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           );
         })}
       </div>
-      <p className="small mut foot">{t.summary}</p>
+      <p className="small mut foot">
+        {t.summary}
+        {(t.winner_short || t.term_short) && (
+          <>
+            {" "}
+            <b className="ink">{[t.winner_short || t.selection_method, t.term_short].filter(Boolean).join(" · ")}.</b>
+          </>
+        )}
+      </p>
     </>
   );
 
@@ -257,6 +247,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           { id: "calendar", label: "Calendar", count: cal.length },
         ]}
         panels={[overview, requirements, send, traps, calendar]}
+        aside={closeEl}
       />
       {download("dl-fixed")}
     </>
