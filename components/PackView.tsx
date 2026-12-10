@@ -1,10 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { buildCalendar, label, todayToronto } from "@/lib/calendar";
-import { closingInfo, packStatus } from "@/lib/status";
+import { closingInfo, packStatus, verdictKind } from "@/lib/status";
 import type { Pack, VerifiedSource } from "@/lib/types";
 import { verificationSummary } from "@/lib/verify";
-import CalendarView from "./CalendarView";
 import CopyShareLink from "./CopyShareLink";
 import PackTabs from "./PackTabs";
 
@@ -42,6 +41,9 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
   const admin = mode === "admin";
   const byEmail = /e-?mail/i.test(t.submission_method);
   const nFiles = t.files_to_send.length;
+  const verdict = t.verdict_short || t.verdict;
+  // The next three dates still ahead (the plan starts today, so today counts).
+  const next = cal.filter((s) => s.date >= today && !c.closed).slice(0, 3);
   const status = packStatus(t.eligibility_checks.map((x) => x.risk));
   const email = t.submission_method.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)?.[0];
   const sendLine = [
@@ -96,9 +98,23 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       {pack.notes.map((n, i) => (
         <div className="note" key={i}>{n}</div>
       ))}
-      {(t.verdict_short || t.verdict) && (
+      {verdict && (
         // Packs made before verdict_short existed show the full verdict instead.
-        <p className={`verdict ${status.kind}`}>{t.verdict_short || t.verdict}</p>
+        <p className={`verdict ${verdictKind(verdict, status.kind)}`}>{verdict}</p>
+      )}
+      {next.length > 0 && (
+        <section className="nextsteps" aria-labelledby="nextsteps-h">
+          <h2 id="nextsteps-h">Next steps</h2>
+          <ol className="stagger">
+            {next.map((s, i) => (
+              <li key={i} className={s.key ? "key" : undefined}>
+                <b>{s.date === today ? "Today" : `${label(s.date).weekday} ${label(s.date).day}`}</b>
+                <span>{s.text}</span>
+              </li>
+            ))}
+          </ol>
+          {t.questions_rule && <p className="small mut">Questions: {t.questions_rule}</p>}
+        </section>
       )}
       <div className="tabhead">
         <h2>Can you bid?</h2>
@@ -240,18 +256,6 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
     </>
   );
 
-  const calendar = (
-    <>
-      <h2>Calendar to closing</h2>
-      {cal.length === 0 ? (
-        <p className="mut">The closing date is not clear in the tender. Check the notice.</p>
-      ) : (
-        <CalendarView steps={cal} today={today} />
-      )}
-      {t.questions_rule && <p className="small mut foot">Questions: {t.questions_rule}</p>}
-    </>
-  );
-
   return (
     <PackTabs
         bar={bar}
@@ -260,9 +264,8 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           { id: "requirements", label: "Requirements", count: t.requirements.length },
           { id: "send", label: "What to send", count: nFiles },
           { id: "traps", label: "Traps", count: t.traps.length },
-          { id: "calendar", label: "Calendar", count: cal.length },
         ]}
-        panels={[overview, requirements, send, traps, calendar]}
+        panels={[overview, requirements, send, traps]}
       aside={closeEl}
     />
   );

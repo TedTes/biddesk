@@ -15,6 +15,7 @@ Rules:
 - "traps" are specific, document-based ways this bid could be rejected or disqualified (late, wrong format, prices in the technical bid, expired certificates, missing appendices, file size limits, etc.).
 - "eligibility_checks" are 3 to 5 yes/no tests a small business owner can answer quickly to decide whether to bid.
 - Dates as YYYY-MM-DD. If the question deadline is a rule (e.g. five business days before closing), compute the date, skipping weekends.
+- Eligibility risk: "blocker" only when the tender clearly excludes the bidder whatever they do. Anything that depends on the bidder's own situation (clearance, certificates, insurance, experience) is "check", even if it is hard or slow to get.
 - "verdict_short" is the whole decision in 12 words or fewer: "Go", "Check" or "No", then the one condition that matters most. Never longer than 12 words.
 - Write plainly for a busy owner. No legal boilerplate.`;
 

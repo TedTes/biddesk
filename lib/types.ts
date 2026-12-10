@@ -22,7 +22,7 @@ export const Requirement = z.object({
 export const EligibilityCheck = z.object({
   label: z.string().describe("Yes/no question a small business owner can answer, e.g. 'Your course is certified'"),
   detail: z.string().describe("One sentence of what exactly is needed"),
-  risk: z.enum(["ok", "check", "blocker"]).describe("ok = routine; check = takes time or effort to get; blocker = most small firms will not have it"),
+  risk: z.enum(["ok", "check", "blocker"]).describe("ok = routine, any qualified bidder meets it. check = depends on the bidder's own situation or takes time to get (security clearance, certificates, insurance, experience, registrations). blocker = only when the tender clearly excludes the bidder whatever they do, e.g. a set-aside they cannot belong to or a condition no one could meet before closing"),
   source: Source,
 });
 

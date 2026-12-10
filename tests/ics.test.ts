@@ -19,3 +19,13 @@ describe("ics", () => {
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
   });
 });
+
+import { verdictKind } from "../lib/status";
+describe("verdict colour", () => {
+  it("follows the first word, else the pack status", () => {
+    expect(verdictKind("Check, if you can get DOS clearance", "no")).toBe("check");
+    expect(verdictKind("Go, if insured", "check")).toBe("go");
+    expect(verdictKind("No: Indigenous set-aside", "go")).toBe("no");
+    expect(verdictKind("Nobody knows", "check")).toBe("check");
+  });
+});
