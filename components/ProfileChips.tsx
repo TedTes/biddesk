@@ -21,6 +21,9 @@ const REFRESH_DELAY = 600;
  */
 const PENDING = "biddesk.prefs.pending";
 
+/** Offered while the profile has no trade yet: one click adds it and filters the list. */
+const SUGGESTIONS = ["first aid", "cleaning", "snow removal", "security guards", "IT support", "construction", "translation"];
+
 export default function ProfileChips({ prefs, version: savedVersion }: { prefs: Prefs; version: number }) {
   const router = useRouter();
   const [keywords, setKeywords] = useState(prefs.keywords);
@@ -121,6 +124,8 @@ export default function ProfileChips({ prefs, version: savedVersion }: { prefs: 
     }
   }
 
+  const fresh = SUGGESTIONS.filter((x) => !keywords.includes(x));
+
   const name = (c: string) => PROVINCES.find(([k]) => k === c)?.[1] ?? c;
 
   return (
@@ -146,7 +151,7 @@ export default function ProfileChips({ prefs, version: savedVersion }: { prefs: 
           onKeyDown={onKey}
           onBlur={() => add(text)}
           list="province-list"
-          placeholder={keywords.length + provinces.length ? "Add a trade or province…" : "Your trade (e.g. first aid) or a province (e.g. SK), then Enter"}
+          placeholder={keywords.length ? "Add a trade or province…" : "Add your trade to see only your bids"}
           aria-label="Add a trade keyword or a province"
           autoComplete="off"
         />
@@ -161,6 +166,16 @@ export default function ProfileChips({ prefs, version: savedVersion }: { prefs: 
           <button type="button" className="linkbtn" onClick={() => save({ keywords, provinces })}>Not saved. Retry</button>
         ) : state === "saving" ? "Saving…" : refreshing ? "Updating…" : state === "saved" ? "Saved" : provinces.length ? "" : "All provinces"}
       </span>
+      {keywords.length === 0 && (
+        <p className="suggest small">
+          <span className="mut">Popular:</span>
+          {fresh.map((x) => (
+            <button type="button" key={x} className="suggest-chip" onClick={() => update([...keywords, x], provinces)}>
+              + {x}
+            </button>
+          ))}
+        </p>
+      )}
     </div>
   );
 }

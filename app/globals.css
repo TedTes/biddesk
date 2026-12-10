@@ -275,7 +275,12 @@ input::placeholder{color:var(--mut)}
 @media (max-width:640px){.shell .sidenav .badge{position:absolute;top:2px;right:0;margin:0;min-width:18px;height:16px;font-size:10px;padding:0 4px}}
 
 /* find bids: profile chips, rows */
-.profile{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.profile{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:28px}
+.suggest{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0}
+.suggest-chip{height:30px;padding:0 12px;border-radius:999px;border:1px dashed var(--rule);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.suggest-chip:hover{border-style:solid;border-color:var(--ink);background:var(--bg)}
+.suggest-chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
 .chips{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:48px;padding:6px 8px;background:var(--pan);border:1px solid var(--rule);border-radius:10px;cursor:text;transition:border-color .2s,box-shadow .2s}
 .chips:focus-within{border-color:var(--red);box-shadow:0 0 0 4px rgba(236,106,80,.15)}
 .chip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 4px 0 12px;border-radius:999px;background:var(--bg);border:1px solid var(--rule);font-size:14px;font-weight:600;animation:pop .25s var(--ease) both}
