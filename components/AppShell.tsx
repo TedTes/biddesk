@@ -1,9 +1,13 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { authServer } from "@/lib/auth/server";
 import { UserMenu } from "@/lib/auth/ui";
 import { todayToronto } from "@/lib/calendar";
 import { byClosing, closingInfo } from "@/lib/status";
 import { listPacks } from "@/lib/store";
+import { profileKey } from "@/lib/relevance";
+import { getPrefs, getVerdicts, listOpenTenders } from "@/lib/tenderStore";
+import { isCandidate, normSol } from "@/lib/tenders";
 import SideNav, { type NavData } from "./SideNav";
 import SideResizer, { SIDE_MAX, SIDE_MIN } from "./SideResizer";
 import SideToggle from "./SideToggle";
@@ -16,13 +20,20 @@ export const SIDEBAR_COOKIE = "sidebar";
  * is kept in a cookie so the page renders collapsed with no flash.
  */
 export default async function AppShell({ children }: { children: React.ReactNode }) {
-  const [packs, jar] = await Promise.all([listPacks(), cookies()]);
+  const today = todayToronto();
+  const [packs, jar, newCount] = await Promise.all([listPacks(), cookies(), newMatchesToday(today)]);
   const collapsed = jar.get(SIDEBAR_COOKIE)?.value === "collapsed";
   const savedW = Number(jar.get("sidebar_w")?.value);
   const sideW = savedW >= SIDE_MIN && savedW <= SIDE_MAX ? savedW : null;
-  const today = todayToronto();
-
-  const open = packs.filter((p) => !p.closing_date || p.closing_date >= today);
+  // One entry per tender: packs rebuilt for the same solicitation count once (the newest wins).
+  const seen = new Set<string>();
+  const open = packs.filter((p) => {
+    if (p.closing_date && p.closing_date < today) return false;
+    const k = normSol(p.solicitation_number) || p.url || p.id;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
   const data: NavData = {
     soon: open
       .filter((p) => p.closing_date)
@@ -32,6 +43,7 @@ export default async function AppShell({ children }: { children: React.ReactNode
         const c = closingInfo(p.closing_date, today);
         return { id: p.id, title: p.title, days: c.days ?? 0, urgent: c.soon };
       }),
+    newMatches: newCount,
   };
 
   return (
@@ -53,4 +65,21 @@ export default async function AppShell({ children }: { children: React.ReactNode
       <div className="shell-main">{children}</div>
     </div>
   );
+}
+
+/**
+ * Badge count for Find bids: tenders posted today that the relevance check already found
+ * relevant (the morning import checks them; this never calls Claude). A tender feed problem
+ * must never break the app frame.
+ */
+async function newMatchesToday(today: string): Promise<number> {
+  try {
+    const [prefs, fresh] = await Promise.all([authServer.currentUserId().then(getPrefs), listOpenTenders({ postedOn: today })]);
+    if (!prefs?.keywords.length) return 0;
+    const c = fresh.filter((t) => isCandidate(t, prefs));
+    const v = await getVerdicts(profileKey(prefs), c.map((t) => t.solicitation_number));
+    return [...v.values()].filter((x) => x.relevant).length;
+  } catch {
+    return 0;
+  }
 }

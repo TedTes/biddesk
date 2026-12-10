@@ -25,7 +25,8 @@ export function hasApiKey(): boolean {
 
 export async function extractTender(documentsText: string, noticeText?: string): Promise<TenderExtraction> {
   const client = new Anthropic();
-  const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+  // MODEL_EXTRACT picks the pack model; ANTHROPIC_MODEL is the older name, still read.
+  const model = process.env.MODEL_EXTRACT || process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
   const intro = noticeText
     ? `Tender notice page (context only, cite the documents below where possible):\n${noticeText}\n\n`
     : "";

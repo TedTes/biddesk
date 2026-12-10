@@ -19,12 +19,12 @@ export default async function Dashboard() {
       <main className="page">
         <AnalyzeForm live={hasApiKey()} startOpen={all.length === 0} />
         <div className="listhead">
-          <h1>Open bids</h1>
+          <h1>My open bids</h1>
           {open.length > 1 && <span className="mut small">Sorted by closing date</span>}
         </div>
         {open.length === 0 ? (
           <p className="mut">
-            No open bids. Use “+” next to Bids to build one from a tender. Closed bids move to Archive.
+            No open bids. Pick a tender in Find bids, or use “+” next to My bids to build one from a link. Closed bids move to Archive.
           </p>
         ) : (
           <PackRows packs={open} today={today} />

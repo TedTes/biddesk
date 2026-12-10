@@ -18,6 +18,8 @@ export interface PackSummary {
   buyer: string;
   solicitation_number: string | null;
   closing_date: string | null;
+  /** The CanadaBuys link the pack was built from, if any. */
+  url: string | null;
   /** Risk of each eligibility check ("ok" | "check" | "blocker"), for the verdict tag. */
   risks: string[];
 }
@@ -36,12 +38,13 @@ const TOKEN = /^[A-Za-z0-9_-]{22}$/;
 
 // ---------- Postgres ----------
 
-const dbUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL;
+export const dbUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL;
 
 let sqlFn: NeonQueryFunction<false, false> | null = null;
 let ready: Promise<unknown> | null = null;
 
-async function db() {
+/** The Postgres client, once the packs table exists. Other stores add their own tables. */
+export async function db() {
   if (!sqlFn) sqlFn = neon(dbUrl()!);
   const sql = sqlFn;
   ready ??= sql`
@@ -155,7 +158,7 @@ export async function listPacks(limit = 50): Promise<PackSummary[]> {
     const rows = await sql`
       SELECT id, created_at, data->'tender'->>'title' AS title, data->'tender'->>'buyer' AS buyer,
              data->'tender'->>'solicitation_number' AS solicitation_number,
-             data->'tender'->>'closing_date' AS closing_date,
+             data->'tender'->>'closing_date' AS closing_date, data->'input'->>'url' AS url,
              jsonb_path_query_array(data, '$.tender.eligibility_checks[*].risk') AS risks
       FROM packs ORDER BY created_at DESC LIMIT ${limit}`;
     return rows.map((r) => ({
@@ -165,6 +168,7 @@ export async function listPacks(limit = 50): Promise<PackSummary[]> {
       buyer: r.buyer as string,
       solicitation_number: (r.solicitation_number as string | null) ?? null,
       closing_date: (r.closing_date as string | null) ?? null,
+      url: (r.url as string | null) ?? null,
       risks: (r.risks as string[] | null) ?? [],
     }));
   }
@@ -178,6 +182,7 @@ export async function listPacks(limit = 50): Promise<PackSummary[]> {
       buyer: p.tender.buyer,
       solicitation_number: p.tender.solicitation_number ?? null,
       closing_date: p.tender.closing_date,
+      url: p.input.url ?? null,
       risks: (p.tender.eligibility_checks ?? []).map((c) => c.risk),
     }));
 }

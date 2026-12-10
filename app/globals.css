@@ -268,6 +268,43 @@ input::placeholder{color:var(--mut)}
 }
 @media (prefers-reduced-motion:reduce){.calpop,.calpop-back{animation:none}}
 
+/* sidebar: Find bids badge */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sidenav .badge{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#1a0f0b;font-size:12px;font-weight:700;display:inline-grid;place-items:center;animation:pop .4s var(--ease) both}
+.shell.collapsed .sidenav .badge{position:absolute;top:2px;right:0;margin:0;min-width:18px;height:16px;font-size:10px;padding:0 4px}
+@media (max-width:640px){.shell .sidenav .badge{position:absolute;top:2px;right:0;margin:0;min-width:18px;height:16px;font-size:10px;padding:0 4px}}
+
+/* find bids: profile chips, rows */
+.profile{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.chips{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:48px;padding:6px 8px;background:var(--pan);border:1px solid var(--rule);border-radius:10px;cursor:text;transition:border-color .2s,box-shadow .2s}
+.chips:focus-within{border-color:var(--red);box-shadow:0 0 0 4px rgba(236,106,80,.15)}
+.chip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 4px 0 12px;border-radius:999px;background:var(--bg);border:1px solid var(--rule);font-size:14px;font-weight:600;animation:pop .25s var(--ease) both}
+.chip.prov{background:var(--no-bg);border-color:var(--red);color:var(--no-fg);letter-spacing:.04em}
+.chip button{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:var(--mut);font-size:12px;cursor:pointer}
+.chip button:hover{background:var(--rule);color:var(--ink)}
+.chips input[type=text]{flex:1;min-width:180px;min-height:32px;padding:0 6px;border:0;background:transparent;font-size:15px}
+.chips input[type=text]:focus{outline:none}
+.chips-state{flex:none;min-width:84px;text-align:right}
+.err-t{color:var(--no-fg)}
+.linkbtn{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.findempty,.checking{margin-top:8px}
+.checking{animation:breathe 1.4s ease-in-out infinite}
+button.prow{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.prow:disabled{cursor:default;opacity:.55}
+button.prow.building{opacity:1;border-color:var(--ck-fg)}
+.fr-tags{justify-self:end;display:flex;gap:6px}
+.newtag{display:inline-block;vertical-align:2px;margin-right:8px;padding:1px 7px;border-radius:999px;background:var(--red);color:#1a0f0b;font-size:11px;font-weight:700;letter-spacing:.02em}
+.pr-main .fr-reason{font-size:13px;color:var(--mut);font-style:italic;margin-top:2px}
+.fr-busy{animation:breathe 1.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55}}
+.fr-note{margin:6px 4px 0}
+.neartoggle{margin-left:12px;font-size:13px;font-weight:400;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.neartoggle:hover{color:var(--ink)}
+.prow.near{border-style:dashed}
+.longterm{margin-top:20px}
+.longterm>p{margin:10px 0}
+@media (max-width:640px){.profile{flex-direction:column;align-items:stretch;gap:4px}.chips-state{text-align:left}}
+
 /* public share page: slim sign-up bar */
 .promobar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:16px;padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--rule);box-shadow:0 -8px 24px rgba(0,0,0,.35);animation:rise .4s var(--ease) .6s both}
 .promobar p{margin:0;font-size:15px;font-weight:600}
