@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { UserMenu } from "@/lib/auth/ui";
 import { todayToronto } from "@/lib/calendar";
-import { byClosing, closingInfo, packStatus } from "@/lib/status";
+import { byClosing, closingInfo } from "@/lib/status";
 import { listPacks } from "@/lib/store";
 import SideNav, { type NavData } from "./SideNav";
 import SideResizer, { SIDE_MAX, SIDE_MIN } from "./SideResizer";
@@ -11,7 +11,7 @@ import SideToggle from "./SideToggle";
 export const SIDEBAR_COOKIE = "sidebar";
 
 /**
- * App frame: a left sidebar (logo, "+ New bid pack", menu with live counts, closing soon,
+ * App frame: a left sidebar (logo, menu with "+" for a new bid pack, closing soon,
  * account at the bottom) and the page. The sidebar can collapse to an icon rail; the choice
  * is kept in a cookie so the page renders collapsed with no flash.
  */
@@ -23,13 +23,7 @@ export default async function AppShell({ children }: { children: React.ReactNode
   const today = todayToronto();
 
   const open = packs.filter((p) => !p.closing_date || p.closing_date >= today);
-  const kinds = open.map((p) => packStatus(p.risks).kind);
   const data: NavData = {
-    open: open.length,
-    go: kinds.filter((k) => k === "go").length,
-    check: kinds.filter((k) => k === "check").length,
-    no: kinds.filter((k) => k === "no").length,
-    archive: packs.length - open.length,
     soon: open
       .filter((p) => p.closing_date)
       .sort(byClosing)
@@ -50,10 +44,6 @@ export default async function AppShell({ children }: { children: React.ReactNode
           </Link>
           <SideToggle collapsed={collapsed} />
         </div>
-        <a className="btn newbtn" href="/app#new" title="New bid pack">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          <span className="sl">New</span>
-        </a>
         <SideNav data={data} />
         <div className="side-foot">
           <UserMenu />

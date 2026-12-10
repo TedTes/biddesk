@@ -1,14 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 export interface NavData {
-  open: number;
-  go: number;
-  check: number;
-  no: number;
-  archive: number;
   soon: { id: string; title: string; days: number; urgent: boolean }[];
 }
 
@@ -27,44 +22,28 @@ const ArchiveIcon = (
   </svg>
 );
 
-const GROUPS = [
-  { key: "go", label: "Go" },
-  { key: "check", label: "To check" },
-  { key: "no", label: "Not eligible" },
-] as const;
-
 /**
- * Left menu with live counts: Bids (split by status, which filters the list), Archive,
- * and the next deadlines. In the icon rail only the icons show; labels stay as tooltips.
+ * Left menu: Bids (with "+" for a new bid pack), Archive, and the next deadlines.
+ * In the icon rail only the icons show; labels stay as tooltips.
  */
 export default function SideNav({ data }: { data: NavData }) {
   const path = usePathname();
-  const status = useSearchParams().get("status");
   const onBids = path === "/app" || path.startsWith("/check/") || path.startsWith("/pack/");
 
   return (
     <nav className="sidenav" aria-label="Main">
-      <Link href="/app" title="Bids" className={onBids ? "on" : undefined} aria-current={onBids && !status ? "page" : undefined}>
-        {BidsIcon}
-        <span className="sl">Bids</span>
-        <span className="cnt-b">{data.open}</span>
-      </Link>
-      <div className="subnav">
-        {GROUPS.map((g) => {
-          const on = path === "/app" && status === g.key;
-          return (
-            <Link key={g.key} href={on ? "/app" : `/app?status=${g.key}`} className={`${on ? "on" : ""}${data[g.key] === 0 ? " zero" : ""}`} aria-current={on ? "page" : undefined}>
-              <i className={`dot ${g.key}`} aria-hidden="true" />
-              <span>{g.label}</span>
-              <span className="cnt-b">{data[g.key]}</span>
-            </Link>
-          );
-        })}
+      <div className="navrow">
+        <Link href="/app" title="Bids" className={onBids ? "on" : undefined} aria-current={onBids ? "page" : undefined}>
+          {BidsIcon}
+          <span className="sl">Bids</span>
+        </Link>
+        <a href="/app#new" className="addbtn" title="New bid pack" aria-label="New bid pack">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </a>
       </div>
       <Link href="/app/archive" title="Archive" className={path.startsWith("/app/archive") ? "on" : undefined} aria-current={path.startsWith("/app/archive") ? "page" : undefined}>
         {ArchiveIcon}
         <span className="sl">Archive</span>
-        <span className="cnt-b">{data.archive}</span>
       </Link>
 
       {data.soon.length > 0 && (
