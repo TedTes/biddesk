@@ -96,12 +96,16 @@ input::placeholder{color:var(--mut)}
 .pb-actions{display:flex;align-items:center;gap:10px}
 .sharewrap{position:relative}
 .toast{position:absolute;right:0;top:calc(100% + 8px);width:max-content;max-width:280px;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s}
-.toast.show{opacity:1}
+.toast{transform:translateY(-4px);transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:none}
 .tabs{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 0 2px;color:var(--mut);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;font-size:15px}
+.tabs a{position:relative;flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 0 2px;color:var(--mut);text-decoration:none;white-space:nowrap;font-size:15px;transition:color .2s}
+.tabs a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--red);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.tabs a:hover::after{transform:scaleX(.35);opacity:.5}
 .tabs a:hover{color:var(--ink)}
-.tabs a.on{color:var(--ink);font-weight:700;border-bottom-color:var(--red)}
+.tabs a.on{color:var(--ink);font-weight:700}
+.tabs a.on::after{transform:scaleX(1);opacity:1}
 .cnt{font-size:12px;color:var(--mut);font-weight:500}
 .dl-fixed{display:none}
 
@@ -238,3 +242,96 @@ tr:last-child td{border-bottom:0}
 }
 @media (max-width:420px){.listhead .small{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- motion ---------- */
+:root{interpolate-size:allow-keywords;--ease:cubic-bezier(.2,.7,.2,1)}
+body{background:radial-gradient(900px 520px at 85% -8%,rgba(236,106,80,.09),transparent 65%),radial-gradient(700px 500px at -10% 110%,rgba(111,207,142,.05),transparent 60%),var(--bg);background-attachment:fixed}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes drop{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
+@keyframes sheen{from{transform:translateX(-120%)}to{transform:translateX(220%)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+
+/* lists and cards rise in one after another (re-runs each time a tab is shown) */
+.stagger>*{animation:rise .5s var(--ease) both}
+.stagger>*:nth-child(1){animation-delay:0ms}
+.stagger>*:nth-child(2){animation-delay:45ms}
+.stagger>*:nth-child(3){animation-delay:90ms}
+.stagger>*:nth-child(4){animation-delay:135ms}
+.stagger>*:nth-child(5){animation-delay:180ms}
+.stagger>*:nth-child(6){animation-delay:225ms}
+.stagger>*:nth-child(7){animation-delay:270ms}
+.stagger>*:nth-child(8){animation-delay:315ms}
+.stagger>*:nth-child(9){animation-delay:360ms}
+.stagger>*:nth-child(10){animation-delay:405ms}
+.stagger>*:nth-child(11){animation-delay:450ms}
+.stagger>*:nth-child(12){animation-delay:495ms}
+.stagger>*:nth-child(n+13){animation-delay:540ms}
+.listhead,.tabhead,.packpage h2{animation:fadein .4s ease both}
+[role=tabpanel]:not([hidden]){animation:fadein .25s ease both}
+
+/* buttons */
+.btn,.iconbtn{transition:transform .15s var(--ease),background-color .2s,filter .2s,box-shadow .2s}
+.btn:active,.iconbtn:active{transform:scale(.96)}
+.btn:not(.ghost):hover{box-shadow:0 6px 22px -6px rgba(236,106,80,.55)}
+.newbtn svg{transition:transform .35s var(--ease)}
+.newbtn:hover svg{transform:rotate(90deg)}
+.back svg{transition:transform .2s var(--ease)}
+.back:hover svg{transform:translateX(-3px)}
+
+/* sidebar: marker slides in on the active item */
+.sidenav a{position:relative;transition:color .2s,background-color .2s}
+.sidenav a::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--red);transform:scaleY(0);transition:transform .3s var(--ease)}
+.sidenav a.on::before{transform:scaleY(1)}
+.sidenav a svg{transition:transform .2s var(--ease)}
+.sidenav a:hover svg{transform:translateY(-1px) scale(1.08)}
+
+/* dashboard rows */
+.prow{position:relative;overflow:hidden;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s,background-color .2s}
+.prow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);transform:scaleY(0);transition:transform .25s var(--ease)}
+.prow:hover{transform:translateY(-2px);background:#25211e;box-shadow:0 12px 28px -14px rgba(0,0,0,.8)}
+.prow:hover::before{transform:scaleY(1)}
+.pr-days b.soon{position:relative;padding-left:14px}
+.pr-days b.soon::before,.pr-days b.soon::after{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--red)}
+.pr-days b.soon::after{animation:ping 1.8s ease-out infinite}
+.pill{transition:transform .2s var(--ease)}
+.prow:hover .pill{transform:scale(1.05)}
+
+/* new pack panel */
+.newpanel{animation:drop .35s var(--ease) both;transform-origin:top}
+.np-row input{transition:border-color .2s,box-shadow .2s}
+.np-row input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(236,106,80,.15);outline:none}
+
+/* pack overview */
+.verdict{position:relative;overflow:hidden;background:linear-gradient(135deg,#24452f,var(--go-bg) 60%)}
+.verdict.no{background:linear-gradient(135deg,#4a2219,var(--no-bg) 60%)}
+.verdict::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);transform:translateX(-120%);animation:sheen 1.4s .5s var(--ease) both;pointer-events:none}
+.stats .card,.files .card,.step,.closes{transition:transform .2s var(--ease),border-color .2s}
+.stats .card:hover,.files .card:hover,.step:hover,.closes:hover{transform:translateY(-3px);border-color:#5a524b}
+[role=tabpanel]:not([hidden]) .ic{animation:pop .45s var(--ease) both}
+[role=tabpanel]:not([hidden]) .lrow:nth-child(1) .ic{animation-delay:150ms}
+[role=tabpanel]:not([hidden]) .lrow:nth-child(2) .ic{animation-delay:210ms}
+[role=tabpanel]:not([hidden]) .lrow:nth-child(3) .ic{animation-delay:270ms}
+[role=tabpanel]:not([hidden]) .lrow:nth-child(4) .ic{animation-delay:330ms}
+[role=tabpanel]:not([hidden]) .lrow:nth-child(5) .ic{animation-delay:390ms}
+[role=tabpanel]:not([hidden]) .lrow:nth-child(6) .ic{animation-delay:450ms}
+[role=tabpanel]:not([hidden]) .lrow:nth-child(7) .ic{animation-delay:510ms}
+[role=tabpanel]:not([hidden]) .lrow:nth-child(8) .ic{animation-delay:570ms}
+
+/* expandable rows open smoothly where the browser supports it */
+details::details-content{block-size:0;overflow:clip;transition:block-size .3s var(--ease),content-visibility .3s allow-discrete}
+details[open]::details-content{block-size:auto}
+.lrow,.rt-row summary{transition:background-color .2s,border-color .2s}
+.lrow:hover{border-color:#5a524b}
+.lrow summary .lr-text{transition:transform .2s var(--ease)}
+.lrow summary:hover .lr-text{transform:translateX(3px)}
+
+/* calendar: a line runs through the steps */
+.strip{position:relative}
+.step{position:relative}
+.step:not(:last-child)::after{content:"";position:absolute;top:30px;right:-13px;width:14px;height:2px;background:var(--rule)}
+.step.key:not(:last-child)::after{background:#6b3326}
+
+@media (prefers-reduced-motion:reduce){.prow:hover,.stats .card:hover,.files .card:hover,.step:hover,.closes:hover{transform:none}.verdict::after{display:none}}
+@media (max-width:640px){.sidenav a::before{left:-8px}}

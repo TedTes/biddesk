@@ -4,6 +4,7 @@ import { closingInfo } from "@/lib/status";
 import type { Pack, VerifiedSource } from "@/lib/types";
 import { verificationSummary } from "@/lib/verify";
 import CopyShareLink from "./CopyShareLink";
+import CountUp from "./CountUp";
 import PackTabs from "./PackTabs";
 
 const WHEN: Record<string, string> = { at_closing: "With the bid", on_request: "Before award", after_award: "After award", unclear: "Check tender" };
@@ -81,7 +82,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       {pack.notes.map((n, i) => (
         <div className="note" key={i}>{n}</div>
       ))}
-      <div className="ov-top">
+      <div className="ov-top stagger">
         <div className={`card verdict${blocked ? " no" : ""}`}>
           <span className="lbl">Verdict</span>
           <p className="vline">{t.verdict}</p>
@@ -95,15 +96,15 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           </p>
         </div>
       </div>
-      <div className="stats">
-        <div className="card"><b>{t.requirements.length}</b><span>requirements</span></div>
-        <div className="card"><b>{t.traps.length}</b><span>ways to be rejected</span></div>
-        <div className="card"><b>{nFiles}</b><span>files to send</span></div>
-        <div className="card"><b>{sum.verified}/{sum.total}</b><span>sources verified</span></div>
+      <div className="stats stagger">
+        <div className="card"><b><CountUp to={t.requirements.length} /></b><span>requirements</span></div>
+        <div className="card"><b><CountUp to={t.traps.length} /></b><span>ways to be rejected</span></div>
+        <div className="card"><b><CountUp to={nFiles} /></b><span>files to send</span></div>
+        <div className="card"><b><CountUp to={sum.verified} />/{sum.total}</b><span>sources verified</span></div>
       </div>
 
       <h2>Can you bid?</h2>
-      <div className="lrows">
+      <div className="lrows stagger">
         {t.eligibility_checks.map((x, i) => {
           const src = v[`eligibility_checks.${i}`];
           return (
@@ -135,7 +136,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           </span>
         )}
       </div>
-      <div className="rtable">
+      <div className="rtable stagger">
         <div className="rt-head" aria-hidden="true">
           <span>ID</span><span>Task</span><span>When</span><span>Page</span>
         </div>
@@ -178,7 +179,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
         <h2>Send {nFiles} separate {nFiles === 1 ? "PDF" : "PDFs"}{byEmail ? " by email" : ""}</h2>
         {admin && <Link href={`/check/${pack.id}`} className="small">Check your finished files →</Link>}
       </div>
-      <div className="files">
+      <div className="files stagger">
         {t.files_to_send.map((f, i) => (
           <div className="card file" key={i}>
             <span className="ftag">PDF {i + 1}{f.is_financial ? " · prices only here" : ""}</span>
@@ -211,11 +212,11 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
   const traps = (
     <>
       <h2>{t.traps.length > TOP_TRAPS ? `Top ${TOP_TRAPS} ways this bid gets thrown out` : "Ways this bid gets thrown out"}</h2>
-      <div className="lrows">{t.traps.slice(0, TOP_TRAPS).map(trapRow)}</div>
+      <div className="lrows stagger">{t.traps.slice(0, TOP_TRAPS).map(trapRow)}</div>
       {t.traps.length > TOP_TRAPS && (
         <details className="more">
           <summary className="btn ghost">Show all {t.traps.length}</summary>
-          <div className="lrows">{t.traps.slice(TOP_TRAPS).map((x, i) => trapRow(x, i + TOP_TRAPS))}</div>
+          <div className="lrows stagger">{t.traps.slice(TOP_TRAPS).map((x, i) => trapRow(x, i + TOP_TRAPS))}</div>
         </details>
       )}
     </>
@@ -227,7 +228,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       {cal.length === 0 ? (
         <p className="mut">The closing date is not clear in the tender. Check the notice.</p>
       ) : (
-        <ol className="strip">
+        <ol className="strip stagger">
           {cal.map((s, i) => {
             const l = label(s.date);
             return (
