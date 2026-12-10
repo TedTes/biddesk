@@ -4,6 +4,7 @@ import { buildCalendar, label, todayToronto } from "@/lib/calendar";
 import { closingInfo, packStatus, verdictKind } from "@/lib/status";
 import type { Pack, VerifiedSource } from "@/lib/types";
 import { verificationSummary } from "@/lib/verify";
+import CalendarPopover from "./CalendarPopover";
 import CopyShareLink from "./CopyShareLink";
 import PackTabs from "./PackTabs";
 
@@ -79,9 +80,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       <div className="pb-actions">
         {shareToken && <CopyShareLink token={shareToken} />}
         {shareToken && cal.length > 0 && (
-          <a className="iconbtn" href={`/p/${shareToken}/calendar.ics`} download aria-label="Add dates to my calendar" data-tip="Add dates to my calendar">
-            {svg(<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5" /></>)}
-          </a>
+          <CalendarPopover steps={cal} today={today} icsHref={`/p/${shareToken}/calendar.ics`} />
         )}
         {admin && (
           <a className="iconbtn" href={`/api/export/${pack.id}`} download aria-label="Download checklist (Excel)" data-tip="Download checklist (Excel)">
