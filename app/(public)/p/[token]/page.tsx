@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import PackView from "@/components/PackView";
+import { AUTH_ROUTES } from "@/lib/auth/policy";
+import { authServer } from "@/lib/auth/server";
 import { loadPackByToken } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -12,5 +15,17 @@ export default async function SharedPackPage({ params }: { params: Promise<{ tok
   const { token } = await params;
   const pack = await loadPackByToken(token);
   if (!pack) notFound();
-  return <PackView pack={pack} mode="public" shareToken={token} />;
+  // BidDesk users (packs have no owner field; every signed-in user is on the team) don't need the pitch.
+  const signedIn = Boolean(await authServer.currentUserId());
+  return (
+    <>
+      <PackView pack={pack} mode="public" shareToken={token} />
+      {!signedIn && (
+        <aside className="promobar" aria-label="About BidDesk">
+          <p>Get a pack like this for any government bid</p>
+          <Link href={AUTH_ROUTES.signUp} className="btn">Try BidDesk</Link>
+        </aside>
+      )}
+    </>
+  );
 }

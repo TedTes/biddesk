@@ -268,6 +268,13 @@ input::placeholder{color:var(--mut)}
 }
 @media (prefers-reduced-motion:reduce){.calpop,.calpop-back{animation:none}}
 
+/* public share page: slim sign-up bar */
+.promobar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:16px;padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--rule);box-shadow:0 -8px 24px rgba(0,0,0,.35);animation:rise .4s var(--ease) .6s both}
+.promobar p{margin:0;font-size:15px;font-weight:600}
+.promobar .btn{min-height:36px;padding:0 16px;font-size:14px}
+body:has(.promobar) .packpage{padding-bottom:96px}
+@media (max-width:640px){.promobar{gap:10px;justify-content:space-between}.promobar p{font-size:13px;line-height:1.3}}
+
 /* overview: next steps */
 .nextsteps{margin:0 0 32px}
 .nextsteps h2{margin-bottom:10px}
