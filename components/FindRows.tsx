@@ -20,11 +20,17 @@ export interface FindRow {
   soon: boolean;
   /** Pack already built for this tender. */
   packId: string | null;
+  /** Closing-date heading ("Closes Fri, Dec 11 · 1 day left"). Rows that carry one are listed
+   *  under it, once per date, without their own days-left column. */
+  group?: string;
+  /** How many open tenders close that day, across all pages. */
+  groupTotal?: number;
 }
 
 /**
- * One row per tender: days left | title ("New" if posted today), buyer · region, why it fits |
- * "In My bids" when a pack exists.
+ * One row per tender: a chip row (days left · closing date, "New" if posted today), then the
+ * title, buyer · region and why it fits, full width | "In My bids" when a pack exists.
+ * Under a closing-date heading the date chip is left out.
  * A tender with a pack opens it; otherwise the click builds the pack from the CanadaBuys notice
  * (about 2 minutes) and opens it, which also puts it in My bids.
  */
@@ -52,15 +58,18 @@ export default function FindRows({ rows, live }: { rows: FindRow[]; live: boolea
 
   const body = (r: FindRow) => (
     <>
-      <span className="pr-days">
-        <b className={r.soon ? "soon" : undefined}>{r.days === null ? "—" : `${r.days} day${r.days === 1 ? "" : "s"}`}</b>
-        <span>{r.day ? `Closes ${r.day}` : "Date unclear"}</span>
-      </span>
       <span className="pr-main">
-        <b title={r.title}>
-          {r.isNew && <span className="newtag">New</span>}
-          {r.title}
-        </b>
+        {(!r.group || r.isNew) && (
+          <span className="fr-meta">
+            {!r.group && (
+              <span className={`fr-when${r.soon ? " soon" : ""}`}>
+                {r.days === null || !r.day ? "Closing date unclear" : `${r.days} day${r.days === 1 ? "" : "s"} left · ${r.day}`}
+              </span>
+            )}
+            {r.isNew && <span className="newtag">New</span>}
+          </span>
+        )}
+        <b title={r.title}>{r.title}</b>
         <span>{[r.buyer, r.region].filter(Boolean).join(" · ")}</span>
         {r.reason && <span className="fr-reason">{r.near ? "Near match: " : ""}{r.reason}</span>}
       </span>
@@ -74,16 +83,24 @@ export default function FindRows({ rows, live }: { rows: FindRow[]; live: boolea
     </>
   );
 
+  const grouped = rows.some((r) => r.group);
+
   return (
-    <ul className="rows stagger">
-      {rows.map((r) => (
+    <ul className={`rows stagger${grouped ? " grouped" : ""}`}>
+      {rows.map((r, i) => (
         <li key={r.sol}>
+          {r.group && r.group !== rows[i - 1]?.group && (
+            <h2 className={`fgroup${r.soon ? " soon" : ""}`}>
+              {r.group}
+              {r.groupTotal ? <span className="mut">{r.groupTotal}</span> : null}
+            </h2>
+          )}
           {r.packId ? (
-            <Link href={`/pack/${r.packId}`} className={`prow${r.near ? " near" : ""}`}>{body(r)}</Link>
+            <Link href={`/pack/${r.packId}`} className={`prow fr${r.near ? " near" : ""}`}>{body(r)}</Link>
           ) : (
             <button
               type="button"
-              className={`prow frow${busy === r.sol ? " building" : ""}${r.near ? " near" : ""}`}
+              className={`prow fr frow${busy === r.sol ? " building" : ""}${r.near ? " near" : ""}`}
               onClick={() => build(r)}
               disabled={!live || (busy !== null && busy !== r.sol)}
               aria-busy={busy === r.sol}
