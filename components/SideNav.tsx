@@ -40,7 +40,7 @@ const GROUPS = [
 export default function SideNav({ data }: { data: NavData }) {
   const path = usePathname();
   const status = useSearchParams().get("status");
-  const onBids = path === "/app" || path.startsWith("/check/");
+  const onBids = path === "/app" || path.startsWith("/check/") || path.startsWith("/pack/");
 
   return (
     <nav className="sidenav" aria-label="Main">
@@ -71,7 +71,7 @@ export default function SideNav({ data }: { data: NavData }) {
         <div className="soonlist">
           <h3>Closing soon</h3>
           {data.soon.map((s) => (
-            <Link key={s.id} href={`/pack/${s.id}`} title={s.title}>
+            <Link key={s.id} href={`/pack/${s.id}`} title={s.title} className={path === `/pack/${s.id}` ? "on" : undefined} aria-current={path === `/pack/${s.id}` ? "page" : undefined}>
               <i className={`dot${s.urgent ? " urgent" : ""}`} aria-hidden="true" />
               <span className="st-t">{s.title}</span>
               <span className={`st-d${s.urgent ? " urgent" : ""}`}>{s.days}d</span>
