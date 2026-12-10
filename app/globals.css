@@ -179,6 +179,16 @@ input::placeholder{color:var(--mut)}
 .quote blockquote{margin:0 0 6px;padding-left:12px;border-left:2px solid var(--rule);font-style:italic;color:var(--ink)}
 .st{font-size:13px}
 .st-verified{color:var(--ok)}.st-approximate{color:var(--amb)}.st-not_found{color:var(--red)}.st-sample{color:var(--mut)}
+.verdict{font-size:19px;font-weight:700;line-height:1.35;margin:0 0 20px;padding-left:12px;border-left:4px solid currentColor}
+.verdict.go{color:var(--go-fg)}.verdict.check{color:var(--ck-fg)}.verdict.no{color:var(--no-fg)}
+.sendline{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.rules{margin-top:8px;font-size:14px;color:var(--mut)}
+.rules summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-weight:600}
+.rules summary::-webkit-details-marker{display:none}
+.rules summary::before{content:"›";display:inline-block;transition:transform .2s var(--ease)}
+.rules[open] summary::before{transform:rotate(90deg)}
+.rules summary:hover{color:var(--ink)}
+.rules ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
 .more{margin-top:12px}
 .more summary{list-style:none;display:inline-flex}
 .more[open] summary{display:none}

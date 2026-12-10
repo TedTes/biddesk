@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buildCalendar, label, todayToronto } from "@/lib/calendar";
-import { closingInfo } from "@/lib/status";
+import { closingInfo, packStatus, shortVerdict } from "@/lib/status";
 import type { Pack, VerifiedSource } from "@/lib/types";
 import { verificationSummary } from "@/lib/verify";
 import CalendarView from "./CalendarView";
@@ -41,6 +41,14 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
   const admin = mode === "admin";
   const byEmail = /e-?mail/i.test(t.submission_method);
   const nFiles = t.files_to_send.length;
+  const status = packStatus(t.eligibility_checks.map((x) => x.risk));
+  const email = t.submission_method.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)?.[0];
+  const sendLine = [
+    email ? `Email to ${email}` : t.submission_method,
+    t.max_attachment_mb != null ? `max ${t.max_attachment_mb} MB` : null,
+  ].filter(Boolean).join(" · ");
+  // Everything else about sending, kept out of the way until asked for.
+  const moreRules = [...(email && t.submission_method.trim() !== email ? [t.submission_method] : []), ...t.file_rules].filter(Boolean);
 
   const closingText = c.closed
     ? `Closed ${c.day}`
@@ -79,6 +87,9 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       {pack.notes.map((n, i) => (
         <div className="note" key={i}>{n}</div>
       ))}
+      {t.verdict && (
+        <p className={`verdict ${status.kind}`} title={t.verdict}>{shortVerdict(t.verdict)}</p>
+      )}
       <div className="tabhead">
         <h2>Can you bid?</h2>
         {sum.total > 0 && (
@@ -179,7 +190,13 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           </div>
         ))}
       </div>
-      <p className="small mut foot">{[t.submission_method, ...t.file_rules].filter(Boolean).join(" · ")}</p>
+      {sendLine && <p className="sendline foot">{sendLine}</p>}
+      {moreRules.length > 0 && (
+        <details className="rules">
+          <summary>More rules ({moreRules.length})</summary>
+          <ul>{moreRules.map((r, i) => <li key={i}>{r}</li>)}</ul>
+        </details>
+      )}
     </>
   );
 
