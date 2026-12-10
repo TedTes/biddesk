@@ -5,6 +5,7 @@ import { todayToronto } from "@/lib/calendar";
 import { byClosing, closingInfo, packStatus } from "@/lib/status";
 import { listPacks } from "@/lib/store";
 import SideNav, { type NavData } from "./SideNav";
+import SideResizer, { SIDE_MAX, SIDE_MIN } from "./SideResizer";
 import SideToggle from "./SideToggle";
 
 export const SIDEBAR_COOKIE = "sidebar";
@@ -17,6 +18,8 @@ export const SIDEBAR_COOKIE = "sidebar";
 export default async function AppShell({ children }: { children: React.ReactNode }) {
   const [packs, jar] = await Promise.all([listPacks(), cookies()]);
   const collapsed = jar.get(SIDEBAR_COOKIE)?.value === "collapsed";
+  const savedW = Number(jar.get("sidebar_w")?.value);
+  const sideW = savedW >= SIDE_MIN && savedW <= SIDE_MAX ? savedW : null;
   const today = todayToronto();
 
   const open = packs.filter((p) => !p.closing_date || p.closing_date >= today);
@@ -38,7 +41,7 @@ export default async function AppShell({ children }: { children: React.ReactNode
   };
 
   return (
-    <div className={`shell${collapsed ? " collapsed" : ""}`}>
+    <div className={`shell${collapsed ? " collapsed" : ""}`} style={sideW ? ({ "--side-w": `${sideW}px` } as React.CSSProperties) : undefined}>
       <aside className="side">
         <div className="side-top">
           <Link href="/app" className="logo" aria-label="BidDesk">
@@ -49,12 +52,13 @@ export default async function AppShell({ children }: { children: React.ReactNode
         </div>
         <a className="btn newbtn" href="/app#new" title="New bid pack">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          <span className="sl">New bid pack</span>
+          <span className="sl">New</span>
         </a>
         <SideNav data={data} />
         <div className="side-foot">
           <UserMenu />
         </div>
+        <SideResizer />
       </aside>
       <div className="shell-main">{children}</div>
     </div>
