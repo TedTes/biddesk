@@ -5,7 +5,7 @@ import { closingInfo, packStatus } from "@/lib/status";
 /** One row per pack: days left | title and buyer | status pill. The whole row links to the pack. */
 export default function PackRows({ packs, today }: { packs: PackSummary[]; today: string }) {
   return (
-    <ul className="rows">
+    <ul className="rows stagger">
       {packs.map((p) => {
         const c = closingInfo(p.closing_date, today);
         const s = packStatus(p.risks);

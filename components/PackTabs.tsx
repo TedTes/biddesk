@@ -12,7 +12,7 @@ export interface TabDef {
  * The sticky pack bar (title row + tabs) and the tab panels.
  * Each tab sets the URL hash (#requirements…) so it can be linked; Overview is the default.
  */
-export default function PackTabs({ bar, tabs, panels }: { bar: React.ReactNode; tabs: TabDef[]; panels: React.ReactNode[] }) {
+export default function PackTabs({ bar, tabs, panels, aside }: { bar: React.ReactNode; tabs: TabDef[]; panels: React.ReactNode[]; aside?: React.ReactNode }) {
   const first = tabs[0].id;
   const [active, setActive] = useState(first);
 
@@ -53,6 +53,7 @@ export default function PackTabs({ bar, tabs, panels }: { bar: React.ReactNode; 
       <div className="packbar">
         <div className="pb-wrap">
           {bar}
+          <div className="tabrow">
           <nav className="tabs" role="tablist" aria-label="Bid pack sections">
             {tabs.map((t, i) => (
               <a
@@ -72,6 +73,8 @@ export default function PackTabs({ bar, tabs, panels }: { bar: React.ReactNode; 
               </a>
             ))}
           </nav>
+          {aside && <div className="tabaside">{aside}</div>}
+          </div>
         </div>
       </div>
       <main className="page packpage">

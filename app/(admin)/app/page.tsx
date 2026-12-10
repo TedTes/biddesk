@@ -23,7 +23,9 @@ export default async function Dashboard() {
           {open.length > 1 && <span className="mut small">Sorted by closing date</span>}
         </div>
         {open.length === 0 ? (
-          <p className="mut">No open bids. Use “+ New bid pack” to build one from a tender. Closed bids move to Archive.</p>
+          <p className="mut">
+            No open bids. Use “+” next to Bids to build one from a tender. Closed bids move to Archive.
+          </p>
         ) : (
           <PackRows packs={open} today={today} />
         )}
