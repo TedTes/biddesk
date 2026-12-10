@@ -15,7 +15,7 @@ vi.mock("@/lib/extract", () => ({
       { id: "M1", title: "WSIB", what_to_provide: "x", when: "at_closing", kind: "mandatory", points: null, source: { document: "rfp.pdf", page: 2, quote: "proof of WSIB coverage valid at bid closing" } },
       { id: "M9", title: "Made up", what_to_provide: "x", when: "at_closing", kind: "mandatory", points: null, source: { document: "rfp.pdf", page: 2, quote: "The bidder must own a helicopter fleet of twelve" } },
     ],
-    files_to_send: [], traps: [], verdict: "Go",
+    files_to_send: [], traps: [], verdict: "Go", verdict_short: "Go",
   })),
 }));
 

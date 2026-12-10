@@ -63,6 +63,7 @@ export const TenderExtraction = z.object({
   files_to_send: z.array(FileToSend),
   traps: z.array(Trap),
   verdict: z.string().describe("One short line: who should bid and the main condition, e.g. 'Go, if you can clear security in time'"),
+  verdict_short: z.string().describe("At most 12 words. Starts with 'Go', 'Check' or 'No', then the single biggest condition, e.g. 'Go, if you can get DOS clearance in time'"),
 });
 
 export type TenderExtraction = z.infer<typeof TenderExtraction>;

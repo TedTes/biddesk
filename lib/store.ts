@@ -101,6 +101,19 @@ export async function savePack(p: Pack, shareToken = newShareToken()): Promise<s
   return shareToken;
 }
 
+/** Replaces an existing pack's data, keeping its id, share token and created date. */
+export async function updatePack(p: Pack): Promise<void> {
+  if (dbUrl()) {
+    const sql = await db();
+    const rows = await sql`UPDATE packs SET data = ${JSON.stringify(p)}::jsonb WHERE id = ${p.id} RETURNING id`;
+    if (rows.length === 0) throw new Error(`No pack ${p.id}`);
+    return;
+  }
+  const file = path.join(dir(), `${p.id}.json`);
+  const old = JSON.parse(await fs.readFile(file, "utf8")) as FileRecord;
+  await fs.writeFile(file, JSON.stringify({ ...p, share_token: old.share_token }, null, 2));
+}
+
 /** Loads a pack and its share token by id (admin views). */
 export async function loadPackRecord(id: string): Promise<{ pack: Pack; shareToken: string | null } | null> {
   if (!ID.test(id)) return null;
