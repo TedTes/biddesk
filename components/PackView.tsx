@@ -1,6 +1,7 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { buildCalendar, label, todayToronto } from "@/lib/calendar";
-import { closingInfo, packStatus, shortVerdict } from "@/lib/status";
+import { closingInfo, packStatus } from "@/lib/status";
 import type { Pack, VerifiedSource } from "@/lib/types";
 import { verificationSummary } from "@/lib/verify";
 import CalendarView from "./CalendarView";
@@ -58,10 +59,9 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
 
   const closeEl = <b className={c.closed ? undefined : "acc"}>{closingText}</b>;
 
-  const download = (cls: string) =>
-    admin ? (
-      <a className={`btn ${cls}`} href={`/api/export/${pack.id}`}>Download checklist</a>
-    ) : null;
+  const svg = (d: ReactNode) => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+  );
 
   const bar = (
     <div className="pb-top">
@@ -73,12 +73,21 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       <div className="pb-title">
         <h1 title={t.title}>{t.title}</h1>
         <p>{[t.buyer, t.solicitation_number].filter(Boolean).join(" · ")}</p>
-        <p className="pb-close-m">{closeEl}</p>
       </div>
       <div className="pb-actions">
         {shareToken && <CopyShareLink token={shareToken} />}
-        {download("dl-top")}
+        {shareToken && cal.length > 0 && (
+          <a className="iconbtn" href={`/p/${shareToken}/calendar.ics`} download aria-label="Add dates to my calendar" data-tip="Add dates to my calendar">
+            {svg(<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5" /></>)}
+          </a>
+        )}
+        {admin && (
+          <a className="iconbtn" href={`/api/export/${pack.id}`} download aria-label="Download checklist (Excel)" data-tip="Download checklist (Excel)">
+            {svg(<><path d="M12 3v12M7 10l5 5 5-5" /><path d="M5 21h14" /></>)}
+          </a>
+        )}
       </div>
+      <p className="pb-close-m">{closeEl}</p>
     </div>
   );
 
@@ -87,8 +96,9 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       {pack.notes.map((n, i) => (
         <div className="note" key={i}>{n}</div>
       ))}
-      {t.verdict && (
-        <p className={`verdict ${status.kind}`} title={t.verdict}>{shortVerdict(t.verdict)}</p>
+      {(t.verdict_short || t.verdict) && (
+        // Packs made before verdict_short existed show the full verdict instead.
+        <p className={`verdict ${status.kind}`}>{t.verdict_short || t.verdict}</p>
       )}
       <div className="tabhead">
         <h2>Can you bid?</h2>
@@ -243,8 +253,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
   );
 
   return (
-    <>
-      <PackTabs
+    <PackTabs
         bar={bar}
         tabs={[
           { id: "overview", label: "Overview" },
@@ -254,9 +263,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           { id: "calendar", label: "Calendar", count: cal.length },
         ]}
         panels={[overview, requirements, send, traps, calendar]}
-        aside={closeEl}
-      />
-      {download("dl-fixed")}
-    </>
+      aside={closeEl}
+    />
   );
 }
