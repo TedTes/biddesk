@@ -112,7 +112,6 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
               </li>
             ))}
           </ol>
-          {t.questions_rule && <p className="small mut">Questions: {t.questions_rule}</p>}
         </section>
       )}
       <div className="tabhead">
