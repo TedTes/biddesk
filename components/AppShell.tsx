@@ -59,7 +59,6 @@ export default async function AppShell({ children }: { children: React.ReactNode
         <SideNav data={data} />
         <div className="side-foot">
           <UserMenu />
-          <Link href="/privacy" className="side-legal">Privacy</Link>
         </div>
         <SideResizer />
       </aside>

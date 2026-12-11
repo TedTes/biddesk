@@ -38,7 +38,9 @@ input::placeholder{color:var(--mut)}
 .logo{font-weight:700;font-size:19px;text-decoration:none;letter-spacing:-.01em}
 .logo span{color:var(--red)}
 .usermenu{display:flex;align-items:center;gap:10px}
-.username{font-size:13px;color:var(--mut);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.username{font:inherit;font-size:13px;color:var(--mut);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 6px;margin-left:-6px;border:0;border-radius:6px;background:none;cursor:pointer;text-align:left}
+.username:hover{color:var(--ink);background:var(--rule)}
+.username:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 
 /* app shell: left sidebar */
 .shell{display:grid;grid-template-columns:var(--side-w,248px) minmax(0,1fr);min-height:100vh;transition:grid-template-columns .28s cubic-bezier(.2,.7,.2,1)}
@@ -491,15 +493,11 @@ details[open]::details-content{block-size:auto}
 .sl-copy{min-height:36px;padding:0 14px;font-size:14px}
 @media (max-width:640px){.sl-form{flex-direction:column}.sl-list li{grid-template-columns:minmax(0,1fr) auto}.sl-list li .pill{display:none}}
 
-/* /privacy and the small privacy links */
+/* /privacy and the share-page privacy link */
 .legal{max-width:680px;margin:0 auto;padding:32px var(--pad) 64px;line-height:1.6}
 .legal h1{margin-bottom:4px}
 .legal h2{margin:32px 0 8px;font-size:19px}
 .legal ul{padding-left:20px;display:grid;gap:8px}
 .legal a{color:var(--ink);text-underline-offset:3px}
-.side-legal{display:block;margin:10px 0 0;font-size:12px;color:var(--mut);text-decoration:none}
-.side-legal:hover{color:var(--ink);text-decoration:underline}
-.shell.collapsed .side-legal{display:none}
-@media (max-width:640px){.side-legal{display:none}}
 .sharefoot{margin:24px 0 0;padding:16px var(--pad) 88px;text-align:center;font-size:13px}
 .sharefoot a{color:var(--mut)}
