@@ -21,6 +21,9 @@ export default async function SharedPackPage({ params }: { params: Promise<{ tok
   return (
     <>
       <PackView pack={pack} mode="public" shareToken={token} />
+      <footer className="sharefoot">
+        <Link href="/privacy">Privacy</Link>
+      </footer>
       {!signedIn && <ViewBeacon token={token} />}
       {!signedIn && (
         <aside className="promobar" aria-label="About BidDesk">

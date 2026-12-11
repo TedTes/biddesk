@@ -88,3 +88,24 @@ describe("share links and views (file store)", () => {
     expect(await listViews("tok2")).toHaveLength(0);
   });
 });
+
+describe("share view retention (file store)", () => {
+  const root = path.join(os.tmpdir(), `biddesk-prune-${Date.now()}`);
+  beforeAll(() => {
+    process.env.DATA_DIR = path.join(root, "packs");
+    delete process.env.DATABASE_URL;
+    delete process.env.POSTGRES_URL;
+    mkdirSync(root, { recursive: true });
+  });
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+  it("deletes views older than 12 months and keeps the rest", async () => {
+    const { listViews, pruneViews, recordView } = await import("../lib/shareStore");
+    const view = { token: "tokp", ref: null, visitor: "visitorprune1", ua: CHROME, country: "CA", region: "ON", city: "Toronto" };
+    const now = new Date("2026-12-10T12:00:00Z");
+    await recordView(view, new Date("2025-12-01T12:00:00Z"));
+    await recordView({ ...view, visitor: "visitorprune2" }, new Date("2026-06-01T12:00:00Z"));
+    expect(await pruneViews(now)).toBe(1);
+    expect((await listViews("tokp")).map((v) => v.visitor)).toEqual(["visitorprune2"]);
+  });
+});

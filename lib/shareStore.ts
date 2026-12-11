@@ -131,3 +131,19 @@ export async function listViews(token: string): Promise<ShareView[]> {
     .filter((v) => v.token === token)
     .map(({ ref, visitor, at, country, region, city }) => ({ ref, visitor, at, country, region, city }));
 }
+
+/** Share-link views are kept 12 months (see /privacy); the daily cron deletes older ones. */
+export const VIEW_RETENTION_DAYS = 365;
+
+export async function pruneViews(now = new Date()): Promise<number> {
+  const cutoff = new Date(now.getTime() - VIEW_RETENTION_DAYS * 86400e3).toISOString();
+  if (dbUrl()) {
+    const q = await sql();
+    const rows = await q`DELETE FROM share_views WHERE at < ${cutoff}::timestamptz RETURNING id`;
+    return rows.length;
+  }
+  const all = await readJson<StoredView[]>("share_views.json", []);
+  const keep = all.filter((v) => v.at >= cutoff);
+  if (keep.length !== all.length) await writeJson("share_views.json", keep);
+  return all.length - keep.length;
+}
