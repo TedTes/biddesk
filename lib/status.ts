@@ -23,10 +23,10 @@ export type StatusKind = "go" | "check" | "no";
 
 /** One pill from the eligibility checks: any blocker rules the bid out, otherwise count what to check. */
 export function packStatus(risks: string[]): { text: string; kind: StatusKind } {
-  if (risks.includes("blocker")) return { text: "Not eligible", kind: "no" };
+  if (risks.includes("blocker")) return { text: "Can't bid", kind: "no" };
   const n = risks.filter((r) => r === "check").length;
-  if (n > 0) return { text: `${n} to check`, kind: "check" };
-  return { text: "Go", kind: "go" };
+  if (n > 0) return { text: `Needs checking · ${n}`, kind: "check" };
+  return { text: "Ready to bid", kind: "go" };
 }
 
 /** Open packs, soonest closing first; unknown dates last. */
@@ -35,4 +35,10 @@ export function byClosing<T extends { closing_date: string | null }>(a: T, b: T)
   if (!a.closing_date) return 1;
   if (!b.closing_date) return -1;
   return a.closing_date < b.closing_date ? -1 : 1;
+}
+
+/** Colour of the verdict line: its first word (Go / Check / No), else the pack status. */
+export function verdictKind(verdict: string, fallback: StatusKind): StatusKind {
+  const w = verdict.trim().match(/^[a-z]+/i)?.[0].toLowerCase();
+  return w === "go" ? "go" : w === "check" ? "check" : w === "no" ? "no" : fallback;
 }

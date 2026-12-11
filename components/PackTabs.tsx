@@ -19,7 +19,10 @@ export default function PackTabs({ bar, tabs, panels, aside }: { bar: React.Reac
   useEffect(() => {
     const sync = () => {
       const h = window.location.hash.slice(1);
-      setActive(tabs.some((t) => t.id === h) ? h : first);
+      const known = tabs.some((t) => t.id === h);
+      // Old or unknown links (e.g. #calendar, now on Overview) open Overview.
+      if (h && !known) history.replaceState(null, "", window.location.pathname + window.location.search);
+      setActive(known ? h : first);
     };
     sync();
     window.addEventListener("hashchange", sync);

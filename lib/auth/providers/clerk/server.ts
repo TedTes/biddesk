@@ -1,4 +1,4 @@
-import { clerkClient, clerkMiddleware } from "@clerk/nextjs/server";
+import { auth, clerkClient, clerkMiddleware } from "@clerk/nextjs/server";
 import { AUTH_ROUTES } from "../../policy";
 import type { AuthSession, AuthUser, ServerAuthProvider } from "../../types";
 
@@ -11,6 +11,7 @@ async function getUser(userId: string): Promise<AuthUser> {
 }
 
 export const clerkServer: ServerAuthProvider = {
+  currentUserId: async () => (await auth()).userId,
   middleware: (handler) =>
     clerkMiddleware(async (auth, req) => {
       const a = await auth();

@@ -25,6 +25,8 @@ export type AuthHandler = (session: AuthSession, req: NextRequest) => Promise<Re
 /** Server side: wraps the app's access rules in the provider's middleware. */
 export interface ServerAuthProvider {
   middleware(handler: AuthHandler): NextMiddleware;
+  /** The signed-in user's id in a server component, or null. */
+  currentUserId(): Promise<string | null>;
 }
 
 /** UI side: the pieces pages render. */

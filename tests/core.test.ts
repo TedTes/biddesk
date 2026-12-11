@@ -41,6 +41,7 @@ const tender: TenderExtraction = {
   ],
   traps: [],
   verdict: "",
+  verdict_short: "",
 };
 
 describe("pdf", () => {

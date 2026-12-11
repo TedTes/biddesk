@@ -1,9 +1,10 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { buildCalendar, label, todayToronto } from "@/lib/calendar";
-import { closingInfo } from "@/lib/status";
+import { closingInfo, packStatus, verdictKind } from "@/lib/status";
 import type { Pack, VerifiedSource } from "@/lib/types";
 import { verificationSummary } from "@/lib/verify";
-import CalendarView from "./CalendarView";
+import CalendarPopover from "./CalendarPopover";
 import CopyShareLink from "./CopyShareLink";
 import PackTabs from "./PackTabs";
 
@@ -31,7 +32,18 @@ function Quote({ v }: { v?: VerifiedSource }) {
  * The bid pack. "admin" adds the checklist download, the final check and the share link;
  * "public" (share links) is read-only, with no links into the app.
  */
-export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode: "admin" | "public"; shareToken?: string | null }) {
+export default function PackView({
+  pack,
+  mode,
+  shareToken,
+  ownerPanel,
+}: {
+  pack: Pack;
+  mode: "admin" | "public";
+  shareToken?: string | null;
+  /** Owner-only section at the end of Overview (who opened the share links). */
+  ownerPanel?: ReactNode;
+}) {
   const t = pack.tender;
   const v = pack.verification;
   const today = todayToronto();
@@ -41,6 +53,17 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
   const admin = mode === "admin";
   const byEmail = /e-?mail/i.test(t.submission_method);
   const nFiles = t.files_to_send.length;
+  const verdict = t.verdict_short || t.verdict;
+  // The next three dates still ahead (the plan starts today, so today counts).
+  const next = cal.filter((s) => s.date >= today && !c.closed).slice(0, 3);
+  const status = packStatus(t.eligibility_checks.map((x) => x.risk));
+  const email = t.submission_method.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)?.[0];
+  const sendLine = [
+    email ? `Email to ${email}` : t.submission_method,
+    t.max_attachment_mb != null ? `max ${t.max_attachment_mb} MB` : null,
+  ].filter(Boolean).join(" · ");
+  // Everything else about sending, kept out of the way until asked for.
+  const moreRules = [...(email && t.submission_method.trim() !== email ? [t.submission_method] : []), ...t.file_rules].filter(Boolean);
 
   const closingText = c.closed
     ? `Closed ${c.day}`
@@ -50,10 +73,9 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
 
   const closeEl = <b className={c.closed ? undefined : "acc"}>{closingText}</b>;
 
-  const download = (cls: string) =>
-    admin ? (
-      <a className={`btn ${cls}`} href={`/api/export/${pack.id}`}>Download checklist</a>
-    ) : null;
+  const svg = (d: ReactNode) => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+  );
 
   const bar = (
     <div className="pb-top">
@@ -65,12 +87,19 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       <div className="pb-title">
         <h1 title={t.title}>{t.title}</h1>
         <p>{[t.buyer, t.solicitation_number].filter(Boolean).join(" · ")}</p>
-        <p className="pb-close-m">{closeEl}</p>
       </div>
       <div className="pb-actions">
         {shareToken && <CopyShareLink token={shareToken} />}
-        {download("dl-top")}
+        {shareToken && cal.length > 0 && (
+          <CalendarPopover steps={cal} today={today} icsHref={`/p/${shareToken}/calendar.ics`} />
+        )}
+        {admin && (
+          <a className="iconbtn" href={`/api/export/${pack.id}`} download aria-label="Download checklist (Excel)" data-tip="Download checklist (Excel)">
+            {svg(<><path d="M12 3v12M7 10l5 5 5-5" /><path d="M5 21h14" /></>)}
+          </a>
+        )}
       </div>
+      <p className="pb-close-m">{closeEl}</p>
     </div>
   );
 
@@ -79,6 +108,23 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
       {pack.notes.map((n, i) => (
         <div className="note" key={i}>{n}</div>
       ))}
+      {verdict && (
+        // Packs made before verdict_short existed show the full verdict instead.
+        <p className={`verdict ${verdictKind(verdict, status.kind)}`}>{verdict}</p>
+      )}
+      {next.length > 0 && (
+        <section className="nextsteps" aria-labelledby="nextsteps-h">
+          <h2 id="nextsteps-h">Next steps</h2>
+          <ol className="stagger">
+            {next.map((s, i) => (
+              <li key={i} className={s.key ? "key" : undefined}>
+                <b>{s.date === today ? "Today" : `${label(s.date).weekday} ${label(s.date).day}`}</b>
+                <span>{s.text}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <div className="tabhead">
         <h2>Can you bid?</h2>
         {sum.total > 0 && (
@@ -114,6 +160,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           </>
         )}
       </p>
+      {admin && ownerPanel}
     </>
   );
 
@@ -179,7 +226,13 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           </div>
         ))}
       </div>
-      <p className="small mut foot">{[t.submission_method, ...t.file_rules].filter(Boolean).join(" · ")}</p>
+      {sendLine && <p className="sendline foot">{sendLine}</p>}
+      {moreRules.length > 0 && (
+        <details className="rules">
+          <summary>More rules ({moreRules.length})</summary>
+          <ul>{moreRules.map((r, i) => <li key={i}>{r}</li>)}</ul>
+        </details>
+      )}
     </>
   );
 
@@ -213,33 +266,17 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
     </>
   );
 
-  const calendar = (
-    <>
-      <h2>Calendar to closing</h2>
-      {cal.length === 0 ? (
-        <p className="mut">The closing date is not clear in the tender. Check the notice.</p>
-      ) : (
-        <CalendarView steps={cal} today={today} />
-      )}
-      {t.questions_rule && <p className="small mut foot">Questions: {t.questions_rule}</p>}
-    </>
-  );
-
   return (
-    <>
-      <PackTabs
+    <PackTabs
         bar={bar}
         tabs={[
           { id: "overview", label: "Overview" },
           { id: "requirements", label: "Requirements", count: t.requirements.length },
           { id: "send", label: "What to send", count: nFiles },
           { id: "traps", label: "Traps", count: t.traps.length },
-          { id: "calendar", label: "Calendar", count: cal.length },
         ]}
-        panels={[overview, requirements, send, traps, calendar]}
-        aside={closeEl}
-      />
-      {download("dl-fixed")}
-    </>
+        panels={[overview, requirements, send, traps]}
+      aside={closeEl}
+    />
   );
 }

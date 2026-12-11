@@ -22,7 +22,7 @@ export const Requirement = z.object({
 export const EligibilityCheck = z.object({
   label: z.string().describe("Yes/no question a small business owner can answer, e.g. 'Your course is certified'"),
   detail: z.string().describe("One sentence of what exactly is needed"),
-  risk: z.enum(["ok", "check", "blocker"]).describe("ok = routine; check = takes time or effort to get; blocker = most small firms will not have it"),
+  risk: z.enum(["ok", "check", "blocker"]).describe("ok = routine, any qualified bidder meets it. check = depends on the bidder's own situation or takes time to get (security clearance, certificates, insurance, experience, registrations). blocker = only when the tender clearly excludes the bidder whatever they do, e.g. a set-aside they cannot belong to or a condition no one could meet before closing"),
   source: Source,
 });
 
@@ -63,6 +63,7 @@ export const TenderExtraction = z.object({
   files_to_send: z.array(FileToSend),
   traps: z.array(Trap),
   verdict: z.string().describe("One short line: who should bid and the main condition, e.g. 'Go, if you can clear security in time'"),
+  verdict_short: z.string().describe("At most 12 words. Starts with 'Go', 'Check' or 'No', then the single biggest condition, e.g. 'Go, if you can get DOS clearance in time'"),
 });
 
 export type TenderExtraction = z.infer<typeof TenderExtraction>;

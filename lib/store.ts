@@ -18,6 +18,8 @@ export interface PackSummary {
   buyer: string;
   solicitation_number: string | null;
   closing_date: string | null;
+  /** The CanadaBuys link the pack was built from, if any. */
+  url: string | null;
   /** Risk of each eligibility check ("ok" | "check" | "blocker"), for the verdict tag. */
   risks: string[];
 }
@@ -36,12 +38,13 @@ const TOKEN = /^[A-Za-z0-9_-]{22}$/;
 
 // ---------- Postgres ----------
 
-const dbUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL;
+export const dbUrl = () => process.env.DATABASE_URL || process.env.POSTGRES_URL;
 
 let sqlFn: NeonQueryFunction<false, false> | null = null;
 let ready: Promise<unknown> | null = null;
 
-async function db() {
+/** The Postgres client, once the packs table exists. Other stores add their own tables. */
+export async function db() {
   if (!sqlFn) sqlFn = neon(dbUrl()!);
   const sql = sqlFn;
   ready ??= sql`
@@ -101,6 +104,19 @@ export async function savePack(p: Pack, shareToken = newShareToken()): Promise<s
   return shareToken;
 }
 
+/** Replaces an existing pack's data, keeping its id, share token and created date. */
+export async function updatePack(p: Pack): Promise<void> {
+  if (dbUrl()) {
+    const sql = await db();
+    const rows = await sql`UPDATE packs SET data = ${JSON.stringify(p)}::jsonb WHERE id = ${p.id} RETURNING id`;
+    if (rows.length === 0) throw new Error(`No pack ${p.id}`);
+    return;
+  }
+  const file = path.join(dir(), `${p.id}.json`);
+  const old = JSON.parse(await fs.readFile(file, "utf8")) as FileRecord;
+  await fs.writeFile(file, JSON.stringify({ ...p, share_token: old.share_token }, null, 2));
+}
+
 /** Loads a pack and its share token by id (admin views). */
 export async function loadPackRecord(id: string): Promise<{ pack: Pack; shareToken: string | null } | null> {
   if (!ID.test(id)) return null;
@@ -142,7 +158,7 @@ export async function listPacks(limit = 50): Promise<PackSummary[]> {
     const rows = await sql`
       SELECT id, created_at, data->'tender'->>'title' AS title, data->'tender'->>'buyer' AS buyer,
              data->'tender'->>'solicitation_number' AS solicitation_number,
-             data->'tender'->>'closing_date' AS closing_date,
+             data->'tender'->>'closing_date' AS closing_date, data->'input'->>'url' AS url,
              jsonb_path_query_array(data, '$.tender.eligibility_checks[*].risk') AS risks
       FROM packs ORDER BY created_at DESC LIMIT ${limit}`;
     return rows.map((r) => ({
@@ -152,6 +168,7 @@ export async function listPacks(limit = 50): Promise<PackSummary[]> {
       buyer: r.buyer as string,
       solicitation_number: (r.solicitation_number as string | null) ?? null,
       closing_date: (r.closing_date as string | null) ?? null,
+      url: (r.url as string | null) ?? null,
       risks: (r.risks as string[] | null) ?? [],
     }));
   }
@@ -165,6 +182,7 @@ export async function listPacks(limit = 50): Promise<PackSummary[]> {
       buyer: p.tender.buyer,
       solicitation_number: p.tender.solicitation_number ?? null,
       closing_date: p.tender.closing_date,
+      url: p.input.url ?? null,
       risks: (p.tender.eligibility_checks ?? []).map((c) => c.risk),
     }));
 }
