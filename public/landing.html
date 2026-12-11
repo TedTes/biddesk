@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BidDesk: Know in 2 minutes if you can bid</title>
-<meta name="description" content="Paste a Canadian government tender. Get eligibility, deadlines and every requirement, each linked to its page in the tender.">
+<title>BidDesk: Government contracts for your trade, and a bid pack in 2 minutes</title>
+<meta name="description" content="New Canadian government tenders that fit your trade, every morning. Open one and know in 2 minutes if you can bid: eligibility, requirements, files to send and deadlines.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
 <style>
 /* VOICE  plain and sure, for owners who bid on public contracts
-   IDEA   a tender goes in, a stamped bid pack comes out
-   PICTURE a pasted CanadaBuys link turning into a pack card stamped CAN BID
+   IDEA   the right tenders find you; any one becomes a stamped bid pack
+   PICTURE hero: the morning list of matches with the top one's pack (static, complete on load);
+           How it works: three steps beside a sticky app window that shows each step's real screen
+           (scroll-led on desktop, tabs that move on by themselves on phones)
    COLOUR stone ground, black ink, brick red accent, white panels; night stone-black
    TYPE   Schibsted Grotesk throughout */
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#eeeae4);--mut:light-dark(#57524b,#a8a198);--pan:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#3a3531);--red:light-dark(#c8371e,#ec6a50);--ok:light-dark(#1f6b3a,#6fcf8e);--amb:light-dark(#8a5a00,#e3b04b)}
@@ -82,93 +84,101 @@ h2{font-size:clamp(28px,3.6vw,44px)}
 .cap{font-size:13px;color:var(--mut);margin-top:10px;text-align:right}
 
 
-/* hero flow: find -> paste -> read -> pack -> files (restarted by the script below) */
-.flow .slot{position:relative;height:64px}
-.flow .st{position:absolute;inset:0;display:flex;align-items:center;gap:10px;background:var(--pan);border:2px solid var(--ink);border-radius:6px;padding:10px 14px;font-size:14px;box-shadow:6px 6px 0 var(--ink);opacity:0}
-.flow .find{flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:8px 14px}
-.flow .fk{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.flow .ft{display:flex;align-items:center;gap:8px;min-width:0}
-.flow .ft b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
-.flow .fnew{flex:none;background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
-.flow .fdays{flex:none;color:var(--red);font-size:13px;font-weight:700}
-.flow .tap{position:absolute;right:26%;top:58%;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--red) 35%,transparent);border:2px solid var(--red);opacity:0}
-.flow .read{gap:14px}
-.flow .pages{position:relative;flex:none;width:30px;height:38px}
-.flow .pages i{position:absolute;inset:0;background:var(--bg);border:1.5px solid var(--ink);border-radius:2px;background-image:repeating-linear-gradient(transparent 0 5px,var(--rule) 5px 6.5px);background-size:70% 100%;background-repeat:no-repeat;background-position:50% 6px}
-.flow .pages i:nth-child(1){transform:translate(-5px,3px) rotate(-6deg)}
-.flow .pages i:nth-child(2){transform:translate(3px,1px) rotate(4deg)}
-.flow .pages i:nth-child(3)::after{content:"";position:absolute;left:-3px;right:-3px;height:2px;top:0;background:var(--red);box-shadow:0 0 8px var(--red)}
-.flow .rl{flex:1;display:grid;gap:7px}
-.flow .bar{display:block;height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
-.flow .bar i{display:block;height:100%;width:0;background:var(--red)}
-.flow .done{gap:10px}
-.flow .done .ok{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;font-weight:800}
-.flow .done .took{color:var(--mut)}
-.flow .stamp{color:var(--amb);border-color:var(--amb)}
-.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.file{display:inline-flex;align-items:center;gap:8px;background:var(--pan);border:1px solid var(--rule);border-radius:6px;padding:6px 10px 6px 6px;font-size:13px;font-weight:600;opacity:0}
-.file i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;color:#fff;border-radius:3px;padding:3px 5px;background:var(--red)}
-.file.cal i{background:var(--ink);color:var(--pan)}
-.file.xls i{background:var(--ok)}
-.file.share i{background:transparent;color:var(--ink);border:1px solid var(--rule);font-size:12px;padding:1px 6px}
-.file em{font-style:normal;font-size:12px;font-weight:800;color:var(--mut);border-radius:999px;padding:1px 8px;background:var(--bg)}
-/* the timeline (13s, looped by the script) */
-.flow .row,.flow .meta,.flow .src{opacity:0;transform:translateY(6px);animation:none}
-.flow .pack{opacity:0}
-.flow .stamp{animation:none}
-.flow.play .st1{animation:slot 2s ease .1s both}
-.flow.play .tap{animation:tap .6s ease 1.1s both}
-.flow.play .st1 .ft{animation:press .2s ease 1.3s both}
-.flow.play .st2{animation:slot 1.4s ease 2.1s both}
-.flow.play .st2 .go{animation:press .2s ease 2.9s both}
-.flow.play .st3{animation:slot 2s ease 3.5s both}
-.flow.play .st3 .bar i{animation:fill 1.6s cubic-bezier(.4,0,.2,1) 3.7s both}
-.flow.play .st3 .pages i:nth-child(3)::after{animation:scan .55s linear 3.6s 3 both}
-.flow.play .st4{animation:stay .4s ease 5.5s both}
-.flow.play .pack{animation:in .5s ease 5.6s forwards}
-.flow.play .row.r1{animation:in .45s ease 6s forwards}
-.flow.play .row.r2{animation:in .45s ease 6.3s forwards}
-.flow.play .row.r3{animation:in .45s ease 6.6s forwards}
-.flow.play .meta{animation:in .45s ease 6.9s forwards}
-.flow.play .src{animation:in .45s ease 7.1s forwards}
-.flow.play .stamp{animation:stamp .35s cubic-bezier(.3,1.6,.6,1) 7.4s forwards}
-.flow.play .file:nth-child(1){animation:pop .4s cubic-bezier(.3,1.5,.6,1) 8s both}
-.flow.play .file:nth-child(2){animation:pop .4s cubic-bezier(.3,1.5,.6,1) 8.25s both}
-.flow.play .file:nth-child(3){animation:pop .4s cubic-bezier(.3,1.5,.6,1) 8.5s both}
-.flow.play .file:nth-child(4){animation:pop .4s cubic-bezier(.3,1.5,.6,1) 8.75s both}
-.flow.play .file:nth-child(5){animation:pop .4s cubic-bezier(.3,1.5,.6,1) 9.3s both}
-.flow.play .file em{animation:opened .4s ease 10.2s both}
-.flow .done b,.flow .done .took{white-space:nowrap}
-@media(max-width:520px){.flow .done .took{display:none}.flow .ptop{padding-right:92px}.flow .fdays{display:none}}
-@keyframes slot{0%{opacity:0;transform:translateY(8px)}12%{opacity:1;transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
-@keyframes stay{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes tap{0%{opacity:0;transform:scale(1.8)}40%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
-@keyframes press{50%{transform:scale(.96)}}
-@keyframes fill{to{width:100%}}
-@keyframes scan{from{top:0}to{top:100%}}
-@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
-@keyframes opened{to{background:var(--ok);color:#fff}}
-@media (prefers-reduced-motion:reduce){.flow .st{opacity:0!important}.flow .st4,.flow .pack,.flow .row,.flow .meta,.flow .src,.flow .file{opacity:1!important;transform:none!important}.flow .file em{background:var(--ok);color:#fff}}
 
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:32px;counter-reset:s}
-@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
-.step{position:relative;padding:22px 28px 22px 0;border-top:3px solid var(--ink)}
-.step::before{counter-increment:s;content:counter(s);display:block;font-size:56px;font-weight:800;line-height:1;color:var(--red);margin-bottom:12px;letter-spacing:-.04em}
-.step b{font-size:21px;display:block;letter-spacing:-.01em}
-.step span{color:var(--mut)}
-.step:not(:last-child)::after{content:"→";position:absolute;right:18px;top:22px;font-size:34px;color:var(--rule);font-weight:700}
-@media(max-width:760px){.step:not(:last-child)::after{content:"↓";right:0}}
+/* hero picture: the morning list with the top tender's pack over it (static) */
+.hv{position:relative;padding:8px 0 0}
+.hv-list{background:var(--pan);border:2px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink);padding:14px 16px 8px;width:88%}
+.hv-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;margin-bottom:10px}
+.hv-head span{color:var(--mut);font-size:13px}
+.hv-row{display:grid;gap:3px;padding:10px 12px;margin:0 -4px 8px;border:1px solid var(--rule);border-radius:6px;font-size:14px}
+.hv-row.on{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.hv-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hv-sub{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hv-meta{display:flex;align-items:center;gap:6px}
+.hv-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;color:var(--mut)}
+.hv-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.hv-chip.soon{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.hv .fnew{background:var(--red);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px}
+.hv-pack{width:78%;margin:-30px 0 0 auto;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.hv-pack .row{opacity:1;transform:none;animation:none}
+.hv-pack .stamp{opacity:.92;transform:rotate(-11deg);animation:none;color:var(--amb);border-color:var(--amb)}
+@media(max-width:520px){.hv-head span{display:none}.hv-list{width:100%}.hv-pack{width:94%;margin-top:-22px}.hv .ptop{padding-right:92px}}
+
+
 
 /* what you get */
 .alt{background:var(--pan);border-block:1px solid var(--rule)}
-.get{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
-@media(max-width:960px){.get{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.get{grid-template-columns:minmax(0,1fr)}}
-.tile{background:var(--bg);border-radius:6px;padding:20px;border:1px solid var(--rule)}
-.tile .g{font-size:30px;line-height:1;margin-bottom:14px;color:var(--red);font-weight:800}
-.tile b{display:block;font-size:19px;margin-bottom:4px;letter-spacing:-.01em}
-.tile span{color:var(--mut);font-size:15px}
+
+/* How it works: steps beside an app window that shows each step's screen */
+.walk{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);margin-top:28px;align-items:start}
+.wsteps{display:grid}
+.wstep{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;align-content:center;min-height:44vh;padding:24px 0;border:0;border-top:1px solid var(--rule);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;opacity:.42;transition:opacity .3s}
+.wstep:first-child{border-top:0}
+.wstep[aria-selected="true"]{opacity:1}
+.wstep:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+.wn{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);font-weight:800;font-size:18px;transition:background-color .3s,color .3s,border-color .3s}
+.wstep[aria-selected="true"] .wn{background:var(--red);border-color:var(--red);color:#fff}
+.wstep b{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.01em;line-height:1.2;align-self:end}
+.wd{color:var(--mut);font-size:16px;margin-top:6px;max-width:42ch}
+.wframe{position:sticky;top:max(24px,calc(50vh - 260px));background:var(--pan);border:2px solid var(--ink);border-radius:10px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.wbar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--rule)}
+.wbar i{width:9px;height:9px;border-radius:50%;background:var(--rule)}
+.wurl{margin-left:10px;font-size:12px;color:var(--mut)}
+.wscreens{display:grid}
+.scr{grid-area:1/1;padding:18px 18px 20px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .35s ease,transform .35s ease,visibility 0s .35s}
+.walk[data-step="1"] #scr1,.walk[data-step="2"] #scr2,.walk[data-step="3"] #scr3{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .35s ease}
+/* screen pieces */
+.s-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border:1px solid var(--rule);border-radius:8px;margin-bottom:14px}
+.sc{font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;background:var(--bg)}
+.sc.prov{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,transparent)}
+.s-in{font-size:12px;color:var(--mut);padding-left:4px}
+.s-h{display:flex;justify-content:space-between;margin:0 0 8px;font-size:14px;color:var(--mut)}
+.s-h span{font-size:12px}
+.s-row{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;margin-bottom:8px;font-size:14px}
+.s-row:first-of-type{border-color:color-mix(in srgb,var(--red) 60%,transparent)}
+.s-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-sub,.s-why{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-why{font-style:italic}
+.s-meta{display:flex;gap:6px;margin-bottom:3px}
+.s-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rule);border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:700;color:var(--mut)}
+.s-chip::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.s-chip.soon{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.s-new{background:var(--red);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px}
+.s-kick{margin:0;font-size:12px;color:var(--mut)}
+.s-title{margin:2px 0 8px;font-size:18px;font-weight:800;line-height:1.25}
+.s-verdict{margin:0 0 12px;font-weight:800;color:var(--amb)}
+.s-lab{margin:12px 0 6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.s-chk{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px;border-bottom:1px solid var(--rule)}
+.s-chk .ic{width:22px;height:22px;font-size:12px}
+.s-chk em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+.s-next{display:flex;gap:12px;align-items:baseline;padding:4px 0;font-size:14px}
+.s-next b{min-width:128px}
+.s-next.key b{color:var(--red)}
+.s-files{display:grid;gap:8px;margin:6px 0 10px}
+.s-file{display:grid;gap:1px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;font-size:14px}
+.s-file span:last-child{font-size:12.5px;color:var(--mut)}
+.s-tag{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.s-send{margin:0 0 12px;font-size:13px;font-weight:700}
+.s-acts{display:flex;flex-wrap:wrap;gap:8px}
+.s-act{display:inline-flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border:1px solid var(--rule);border-radius:6px;font-size:12.5px;font-weight:700}
+.s-act i{font-style:normal;font-size:10px;font-weight:800;padding:2px 5px;border-radius:3px;background:var(--ink);color:var(--pan)}
+.s-act i.x{background:var(--ok);color:#fff}
+.s-act i.l{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.s-act em{font-style:normal;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;background:var(--ok);color:#fff}
+.s-cap{display:none}
+/* phones: steps become tabs above the window, and each screen carries a one-line caption */
+@media(max-width:880px){
+  .walk{grid-template-columns:minmax(0,1fr);gap:16px}
+  .wsteps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .wstep{min-height:0;padding:10px 8px;border:1px solid var(--rule);border-radius:8px;grid-template-columns:minmax(0,1fr);justify-items:start;row-gap:6px}
+  .wstep:first-child{border-top:1px solid var(--rule)}
+  .wstep[aria-selected="true"]{border-color:var(--red)}
+  .wn{grid-row:auto;width:28px;height:28px;font-size:14px}
+  .wstep b{font-size:14px;align-self:start}
+  .wd{display:none}
+  .wframe{position:relative;top:0}
+  .s-cap{display:block;margin:0 0 12px;font-weight:700;font-size:15px}
+}
 
 /* pricing */
 .prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:32px}
@@ -206,7 +216,101 @@ footer a{color:inherit;text-underline-offset:3px}
 footer{padding:20px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.row{opacity:1;transform:none}.stamp{opacity:.92;transform:rotate(-11deg)}}
+
+/* What you get: a bento of small product pieces */
+.kitsub{color:var(--mut);font-size:18px;max-width:52ch;margin:10px 0 0}
+.kit{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:32px}
+.kt{grid-column:span 4;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px;transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s}
+.k-find{grid-column:span 7}.k-go{grid-column:span 5}.k-req{grid-column:span 5}.k-cal{grid-column:span 7}
+.kt:hover{transform:translateY(-4px);border-color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.kt h3{font-size:20px;margin:16px 0 4px;letter-spacing:-.01em}
+.kt>p{margin:0;color:var(--mut);font-size:15px}
+.kv{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:120px;padding:14px;border-radius:8px;background:var(--pan);border:1px solid var(--rule)}
+@media(max-width:960px){.kt,.k-find,.k-go,.k-req,.k-cal{grid-column:span 6}}
+@media(max-width:620px){.kt,.k-find,.k-go,.k-req,.k-cal{grid-column:span 12}}
+/* find */
+.kf-row{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 8px;padding:9px 11px;border:1px solid var(--rule);border-radius:7px;font-size:14px}
+.kf-row.on{border-color:color-mix(in srgb,var(--red) 60%,transparent)}
+.kf-row b,.kf-row em{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kf-row em{font-size:12.5px;color:var(--mut)}
+.kchip{display:inline-flex;align-items:center;gap:5px;justify-self:start;border:1px solid var(--rule);border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:700;color:var(--mut)}
+.kchip::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.kchip.soon{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.knew{justify-self:start;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px}
+.k-find:hover .kf-row:nth-child(2){border-color:color-mix(in srgb,var(--red) 60%,transparent);transition:border-color .3s .1s}
+/* go / no-go */
+.kverdict{margin:0;font-weight:800;font-size:17px;color:var(--amb)}
+.kpills{display:flex;flex-wrap:wrap;gap:6px}
+.kp{font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 11px;transition:transform .25s}
+.kp.go{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.kp.ck{background:color-mix(in srgb,var(--amb) 22%,transparent);color:var(--amb)}
+.kp.no{background:color-mix(in srgb,var(--red) 20%,transparent);color:var(--red)}
+.k-go:hover .kp.ck{transform:scale(1.08)}
+/* requirement */
+.kreq{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;font-size:14px}
+.kid{font-size:11px;font-weight:800;color:var(--mut);padding-top:2px}
+.kreq em{font-style:normal;font-size:12px;font-weight:700;color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent);border-radius:4px;padding:1px 6px}
+.ksrc{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);padding-left:2px}
+.kdot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
+.kmeter{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.kmeter span{display:block;height:100%;background:var(--ok);transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.k-req:hover .kmeter span{animation:meter .8s cubic-bezier(.2,.7,.2,1)}
+.kmeta{font-size:12.5px;font-weight:700;color:var(--ok)}
+@keyframes meter{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* calendar */
+.kcal{display:grid;gap:8px;width:100%;max-width:380px;margin:0 auto}
+.kcal-h{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.kadd{font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:3px 9px}
+.kcal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px}
+.kcal-g span{font-size:10.5px;font-weight:800;color:var(--mut)}
+.kcal-g i{font-style:normal;padding:4px 0;border-radius:5px;color:var(--mut)}
+.kcal-g i.t{color:var(--ink);font-weight:800;box-shadow:inset 0 0 0 1px var(--rule)}
+.kcal-g i.q{background:color-mix(in srgb,var(--amb) 25%,transparent);color:var(--amb);font-weight:800}
+.kcal-g i.c{background:var(--red);color:#fff;font-weight:800}
+.k-cal:hover .kcal-g i.q{animation:beat .6s ease}
+.k-cal:hover .kcal-g i.c{animation:beat .6s ease .15s}
+.kcal-k{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut)}
+.kcal-k i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.kcal-k i.q{background:var(--amb)}.kcal-k i.c{background:var(--red)}
+@keyframes beat{40%{transform:scale(1.25)}}
+/* files */
+.kfile{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;transition:transform .25s}
+.kfile i{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--red);border-radius:3px;padding:2px 6px}
+.ksend{font-size:12.5px;font-weight:700;color:var(--mut)}
+.k-files:hover .kfile:nth-child(1){transform:translateX(4px)}
+.k-files:hover .kfile:nth-child(2){transform:translateX(8px)}
+.k-files:hover .kfile:nth-child(3){transform:translateX(12px)}
+/* checklist */
+.kxls{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.kxls i{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--ok);border-radius:3px;padding:2px 6px}
+.kbox{display:flex;align-items:center;gap:10px;font-size:14px}
+.kbox span{position:relative;width:18px;height:18px;border-radius:4px;border:2px solid var(--rule);transition:background-color .25s,border-color .25s}
+.kbox.done span,.k-list:hover .kbox.flip span{background:var(--ok);border-color:var(--ok)}
+.kbox.done span::after,.k-list:hover .kbox.flip span::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.kbox.done{color:var(--mut);text-decoration:line-through}
+/* final check */
+.kres{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 8px;border-radius:6px}
+.kres span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:800;color:#fff}
+.kres.bad{background:color-mix(in srgb,var(--red) 14%,transparent);font-weight:700}
+.kres.bad span{background:var(--red)}
+.kres.ok span{background:var(--ok)}
+.k-check:hover .kres.bad{animation:shake .45s ease}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.kt:hover{transform:none}}
+
+/* scroll reveal: each part fades up as it comes into view (only with the script, never for
+   reduced motion; the head script lifts it if the page script does not start) */
+.js-rv .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.js-rv .rv.in{opacity:1;transform:none}
 </style>
+<script>
+(function () {
+  var d = document.documentElement;
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  d.classList.add("js-rv");
+  setTimeout(function () { if (!window.__rv) d.classList.remove("js-rv"); }, 2500);
+})();
+</script>
 </head>
 <body>
 
@@ -223,83 +327,198 @@ footer{padding:20px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;f
   <div class="wrap">
     <div>
       <span class="kicker">For Canadian businesses bidding on public contracts</span>
-      <h1>Paste a government tender. Know in <em>2 minutes</em> if you can bid.</h1>
-      <p class="sub">Eligibility, deadlines and every requirement, each linked to its page in the tender.</p>
+      <h1>Find the contract. Know in <em>2 minutes</em> if you can bid.</h1>
+      <p class="sub">Every morning, new government tenders that fit your trade. Open one and get the bid pack: can you bid, every requirement with its page, the files to send and your deadlines.</p>
       <div class="ctas">
         <a class="btn solid" href="/app">Try it free →</a>
         <a class="btn line" href="/p/Msu6Uura-X6D8y3KG2iQag">See a sample</a>
       </div>
-      <p class="fine">New federal tenders matched to your trade every morning. Or paste a CanadaBuys link or your own PDFs.</p>
+      <p class="fine">Federal tenders from CanadaBuys. Got a tender from somewhere else? Paste the link or drop in the PDFs.</p>
     </div>
 
-    <figure class="demo flow" aria-label="BidDesk finds a tender that fits your trade, reads it, builds a bid pack, then makes your files, calendar and checklist, and shows when a shared pack was opened">
-      <div class="slot" aria-hidden="true">
-        <div class="st st1 find">
-          <span class="fk">Find bids · new this morning</span>
-          <span class="ft"><span class="fnew">New</span><b>First aid training, SK and MB</b><span class="fdays">8 days left</span></span>
-          <span class="tap"></span>
+    <figure class="hv" aria-label="Your Find bids list for first aid in Saskatchewan and Manitoba, and the bid pack for the top tender">
+      <div class="hv-list" aria-hidden="true">
+        <div class="hv-head"><b>3 open tenders for you</b><span>first aid · SK · MB</span></div>
+        <div class="hv-row on">
+          <span class="hv-meta"><span class="hv-chip soon">8 days left · Dec 22</span><span class="fnew">New</span></span>
+          <b>First aid training, SK and MB</b>
+          <span class="hv-sub">Correctional Service Canada · Manitoba, Saskatchewan</span>
         </div>
-        <div class="st st2 paste">
-          <span class="url">canadabuys.canada.ca/…/<b>cb-746-72356586</b></span>
-          <span class="go">Analyze</span>
+        <div class="hv-row">
+          <span class="hv-meta"><span class="hv-chip">21 days left · Jan 8</span></span>
+          <b>CPR and AED instructor services</b>
+          <span class="hv-sub">Federal department · Saskatchewan</span>
         </div>
-        <div class="st st3 read">
-          <span class="pages"><i></i><i></i><i></i></span>
-          <span class="rl"><b>Reading 86 pages</b><span class="bar"><i></i></span></span>
-        </div>
-        <div class="st st4 done">
-          <span class="ok">✓</span><b>Bid pack ready</b><span class="took">in 2 minutes</span>
+        <div class="hv-row">
+          <span class="hv-meta"><span class="hv-chip">30 days left · Jan 21</span></span>
+          <b>Standard first aid courses for staff</b>
+          <span class="hv-sub">Federal agency · Canada</span>
         </div>
       </div>
-      <span class="arrow" aria-hidden="true"></span>
-      <div class="pack" aria-hidden="true">
+      <div class="pack hv-pack" aria-hidden="true">
         <div class="ptop">Correctional Service Canada · <span style="white-space:nowrap">21C50-27-5462734</span></div>
         <h3>First aid training, Saskatchewan and Manitoba</h3>
-        <div class="row r1"><span class="ic y">✓</span>Canadian supplier with a place of business</div>
-        <div class="row r2"><span class="ic y">✓</span>$2M liability insurance letter</div>
-        <div class="row r3"><span class="ic w">!</span>Security screening: start now, it takes weeks</div>
-        <div class="meta">
-          <div class="due"><b>Dec 22</b><span>closes 2:00 pm ET</span></div>
-          <div><b>23</b><span>requirements, each with its page</span></div>
-        </div>
+        <div class="row"><span class="ic y">✓</span>Canadian supplier with a place of business</div>
+        <div class="row"><span class="ic y">✓</span>$2M liability insurance letter</div>
+        <div class="row"><span class="ic w">!</span>Security screening: start now, it takes weeks</div>
         <div class="src">40 of 40 sources verified in the tender</div>
         <div class="stamp">1 TO CHECK</div>
       </div>
-      <div class="files" aria-hidden="true">
-        <span class="file pdf"><i>PDF</i>1 · Technical bid</span>
-        <span class="file pdf"><i>PDF</i>2 · Prices only</span>
-        <span class="file cal"><i>ICS</i>Dates to your calendar</span>
-        <span class="file xls"><i>XLS</i>Checklist</span>
-        <span class="file share"><i>↗</i>Shared with Jane<em>Opened</em></span>
-      </div>
-      <figcaption class="cap">From a real CanadaBuys tender.</figcaption>
+      <figcaption class="cap">Pack from a real CanadaBuys tender. Other list rows are examples.</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="band">
+<section class="band how" id="how">
   <div class="wrap">
     <span class="kicker">How it works</span>
-    <h2>Three steps. No reading 80 pages.</h2>
-    <div class="steps">
-      <div class="step"><b>Find the tender</b><span>Matched to your trade every morning, or paste a link.</span></div>
-      <div class="step"><b>Get your bid pack</b><span>Verdict, requirements, files to send and dates.</span></div>
-      <div class="step"><b>Bid without mistakes</b><span>Check your files before you send.</span></div>
+    <h2>From your trade to a bid you can send.</h2>
+    <div class="walk" data-step="1">
+      <div class="wsteps" role="tablist" aria-label="Steps">
+        <button type="button" class="wstep" role="tab" data-n="1" aria-selected="true" aria-controls="scr1">
+          <span class="wn">1</span><b>Tell us your trade</b>
+          <span class="wd">Add what you do and where you work. Tenders that fit show up every morning, with a line on why each one fits.</span>
+        </button>
+        <button type="button" class="wstep" role="tab" data-n="2" aria-selected="false" aria-controls="scr2">
+          <span class="wn">2</span><b>Open a tender</b>
+          <span class="wd">BidDesk reads the whole tender and tells you if you can bid, what to check, and what's due next. Every answer shows its page.</span>
+        </button>
+        <button type="button" class="wstep" role="tab" data-n="3" aria-selected="false" aria-controls="scr3">
+          <span class="wn">3</span><b>Send it right</b>
+          <span class="wd">Know which files to send and how. Put every date in your calendar, hand the team a checklist, and see when a shared pack is opened.</span>
+        </button>
+      </div>
+
+      <div class="wframe">
+        <div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span class="wurl">getbiddesk.ca</span></div>
+        <div class="wscreens">
+
+          <div class="scr" id="scr1" role="tabpanel" aria-label="Find bids">
+            <p class="s-cap">Tenders that fit your trade, every morning.</p>
+            <div class="s-chips"><span class="sc">first aid ✕</span><span class="sc">cpr ✕</span><span class="sc prov">SK ✕</span><span class="sc prov">MB ✕</span><span class="s-in">Add a trade or province…</span></div>
+            <p class="s-h">3 open tenders for you <span>Newest first</span></p>
+            <div class="s-row"><span class="s-meta"><span class="s-chip soon">8 days left · Dec 22</span><span class="s-new">New</span></span><b>First aid training, Saskatchewan and Manitoba</b><span class="s-sub">Correctional Service Canada · Manitoba, Saskatchewan</span><span class="s-why">Vocational first aid training delivered in SK and MB</span></div>
+            <div class="s-row"><span class="s-meta"><span class="s-chip">21 days left · Jan 8</span></span><b>CPR and AED instructor services</b><span class="s-sub">Federal department · Saskatchewan</span><span class="s-why">CPR and AED courses for staff at two sites</span></div>
+            <div class="s-row"><span class="s-meta"><span class="s-chip">30 days left · Jan 21</span></span><b>Standard first aid courses for staff</b><span class="s-sub">Federal agency · Canada</span><span class="s-why">Standard first aid certification, national</span></div>
+          </div>
+
+          <div class="scr" id="scr2" role="tabpanel" aria-label="Bid pack">
+            <p class="s-cap">Can you bid, what to check, what's due next.</p>
+            <p class="s-kick">Correctional Service Canada · 21C50-27-5462734</p>
+            <p class="s-title">First aid training, Saskatchewan and Manitoba</p>
+            <p class="s-verdict">Check: you need DOS security screening in time</p>
+            <p class="s-lab">Can you bid?</p>
+            <div class="s-chk"><span class="ic y">✓</span>Canadian supplier with a place of business<em>p. 4</em></div>
+            <div class="s-chk"><span class="ic w">!</span>DOS security screening before award<em>p. 19</em></div>
+            <div class="s-chk"><span class="ic w">!</span>Course certified in SK and MB<em>p. 47</em></div>
+            <div class="s-chk"><span class="ic y">✓</span>$2M liability insurance letter<em>p. 44</em></div>
+            <p class="s-lab">Next steps</p>
+            <div class="s-next"><b>Dec 15</b><span>Last day to send questions</span></div>
+            <div class="s-next key"><b>Dec 22, 2:00 pm ET</b><span>Bid closes</span></div>
+          </div>
+
+          <div class="scr" id="scr3" role="tabpanel" aria-label="What to send">
+            <p class="s-cap">The files to send, your dates and a checklist.</p>
+            <p class="s-title">Send 3 separate PDFs by email</p>
+            <div class="s-files">
+              <div class="s-file"><span class="s-tag">PDF 1</span><b>Technical bid</b><span>Course outline, instructor certificates, sites</span></div>
+              <div class="s-file"><span class="s-tag">PDF 2 · prices only here</span><b>Financial bid</b><span>Price per stream, taxes shown apart</span></div>
+              <div class="s-file"><span class="s-tag">PDF 3</span><b>Certifications</b><span>Signed forms and the insurance letter</span></div>
+            </div>
+            <p class="s-send">Email to the Bid Receiving Unit · max 10 MB</p>
+            <div class="s-acts">
+              <span class="s-act"><i>ICS</i>Add to my calendar</span>
+              <span class="s-act"><i class="x">XLS</i>Checklist</span>
+              <span class="s-act share"><i class="l">↗</i>Shared with Jane<em>Opened</em></span>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="band alt">
+<section class="band alt kitband">
   <div class="wrap">
     <span class="kicker">What you get</span>
-    <h2>Everything a buyer scores you on.</h2>
-    <div class="get">
-      <div class="tile"><div class="g">⌕</div><b>Tenders that fit you</b><span>New federal tenders for your trade and provinces, every morning.</span></div>
-      <div class="tile"><div class="g">✓</div><b>Go or no-go</b><span>Ready to bid, needs checking, or can't bid.</span></div>
-      <div class="tile"><div class="g">§</div><b>Every requirement</b><span>Each one linked to its page.</span></div>
-      <div class="tile"><div class="g">◷</div><b>Your deadlines</b><span>Next steps up front. Every date to your calendar in one click.</span></div>
-      <div class="tile"><div class="g">▦</div><b>Files and checklist</b><span>Which PDFs to send, and an Excel checklist for the team.</span></div>
-      <div class="tile"><div class="g">✕</div><b>Final check</b><span>Catches the mistakes that get bids thrown out.</span></div>
+    <h2>Not a summary. A bid kit.</h2>
+    <p class="kitsub">Everything you need to decide, prepare and send, each piece traced back to the tender.</p>
+    <div class="kit">
+
+      <article class="kt k-find">
+        <div class="kv" aria-hidden="true">
+          <div class="kf-row on"><span class="kchip soon">8 days left · Dec 22</span><span class="knew">New</span><b>First aid training, SK and MB</b><em>Vocational first aid training delivered in SK and MB</em></div>
+          <div class="kf-row"><span class="kchip">21 days left · Jan 8</span><b>CPR and AED instructor services</b><em>CPR and AED courses for staff at two sites</em></div>
+        </div>
+        <h3>Tenders that fit you</h3>
+        <p>New federal tenders for your trade and provinces every morning, each with a line on why it fits.</p>
+      </article>
+
+      <article class="kt k-go">
+        <div class="kv" aria-hidden="true">
+          <p class="kverdict">Check: you need DOS security screening in time</p>
+          <div class="kpills"><span class="kp go">Ready to bid</span><span class="kp ck">Needs checking · 2</span><span class="kp no">Can't bid</span></div>
+        </div>
+        <h3>Go or no-go</h3>
+        <p>One clear answer, and the few things to check before you commit.</p>
+      </article>
+
+      <article class="kt k-req">
+        <div class="kv" aria-hidden="true">
+          <div class="kreq"><span class="kid">R-07</span><span>Instructors certified, with 6 courses taught in the last 3 years</span><em>p. 49</em></div>
+          <div class="ksrc"><span class="kdot"></span>Source found on page 49</div>
+          <div class="kmeter"><span style="width:100%"></span></div>
+          <div class="kmeta">40 of 40 sources verified in the tender</div>
+        </div>
+        <h3>Every requirement, with its page</h3>
+        <p>No guessing what the buyer meant. Each line points to where the tender says it.</p>
+      </article>
+
+      <article class="kt k-cal">
+        <div class="kv" aria-hidden="true">
+          <div class="kcal">
+            <div class="kcal-h"><b>December 2026</b><span class="kadd">Add to my calendar</span></div>
+            <div class="kcal-g"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><i></i><i></i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i class="t">10</i><i>11</i><i>12</i><i>13</i><i>14</i><i class="q" title="Last day for questions">15</i><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i class="c" title="Bid closes">22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i><i>29</i><i>30</i><i>31</i></div>
+            <div class="kcal-k"><span><i class="q"></i>Dec 15 · last day for questions</span><span><i class="c"></i>Dec 22, 2:00 pm · bid closes</span></div>
+          </div>
+        </div>
+        <h3>Your deadlines</h3>
+        <p>Next steps up front, and every date in your calendar in one click.</p>
+      </article>
+
+      <article class="kt k-files">
+        <div class="kv" aria-hidden="true">
+          <div class="kfile"><i>PDF 1</i>Technical bid</div>
+          <div class="kfile"><i>PDF 2</i>Prices only</div>
+          <div class="kfile"><i>PDF 3</i>Certifications</div>
+          <div class="ksend">Email · max 10 MB</div>
+        </div>
+        <h3>Files to send</h3>
+        <p>Which PDFs, what goes in each, and how to send them.</p>
+      </article>
+
+      <article class="kt k-list">
+        <div class="kv" aria-hidden="true">
+          <div class="kxls"><i>XLS</i>checklist.xlsx</div>
+          <div class="kbox done"><span></span>Insurance letter</div>
+          <div class="kbox flip"><span></span>DOS screening started</div>
+          <div class="kbox"><span></span>Signed certifications</div>
+        </div>
+        <h3>Checklist for the team</h3>
+        <p>An Excel checklist so nothing gets missed, with a column for who owns each line.</p>
+      </article>
+
+      <article class="kt k-check">
+        <div class="kv" aria-hidden="true">
+          <div class="kres bad"><span>✕</span>Price shown in the technical PDF</div>
+          <div class="kres ok"><span>✓</span>All files under 10 MB</div>
+          <div class="kres ok"><span>✓</span>Forms signed</div>
+        </div>
+        <h3>Final check</h3>
+        <p>Upload your finished files. It catches the mistakes that get bids thrown out.</p>
+      </article>
+
     </div>
   </div>
 </section>
@@ -354,16 +573,82 @@ footer{padding:20px max(5vw,16px);color:var(--mut);font-size:14px;display:flex;f
 <footer><span>BidDesk, Toronto, Ontario</span><span>Bid preparation for small businesses · <a href="/privacy">Privacy</a></span></footer>
 
 <script>
-// Replays the hero flow every 13s while it is on screen.
+// How it works: the app window shows the screen for the active step. On wide screens the step
+// in the middle of the viewport is active (scroll-led); on phones the steps are tabs that move
+// on by themselves every 4s while visible, until the visitor taps one. Clicking always works.
 (function () {
-  var f = document.querySelector(".flow");
-  if (!f || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var t = null;
-  function play() { f.classList.remove("play"); void f.offsetWidth; f.classList.add("play"); }
-  new IntersectionObserver(function (e) {
-    if (e[0].isIntersecting) { if (!t) { play(); t = setInterval(play, 13000); } }
-    else if (t) { clearInterval(t); t = null; }
-  }).observe(f);
+  var w = document.querySelector(".walk");
+  if (!w) return;
+  var steps = [].slice.call(w.querySelectorAll(".wstep"));
+  function show(n) {
+    w.dataset.step = n;
+    steps.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.n === String(n))); });
+  }
+  var touched = false;
+  steps.forEach(function (b) { b.addEventListener("click", function () { touched = true; show(b.dataset.n); }); });
+  if (!("IntersectionObserver" in window)) return;
+  var wide = matchMedia("(min-width: 881px)");
+  var io = new IntersectionObserver(function (es) {
+    if (!wide.matches) return;
+    es.forEach(function (e) { if (e.isIntersecting) show(e.target.dataset.n); });
+  }, { rootMargin: "-45% 0px -45% 0px" });
+  steps.forEach(function (b) { io.observe(b); });
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches, timer = null;
+  new IntersectionObserver(function (es) {
+    clearInterval(timer); timer = null;
+    if (es[0].isIntersecting && !wide.matches && !still) {
+      timer = setInterval(function () { if (!touched) show((Number(w.dataset.step) % 3) + 1); }, 4000);
+    }
+  }, { threshold: 0.5 }).observe(w);
+})();
+</script>
+<script>
+// Scroll reveal for the whole page: groups stagger (80ms apart, at most 0.4s); anything already
+// on screen at load comes in straight away.
+(function () {
+  if (!document.documentElement.classList.contains("js-rv")) return;
+  window.__rv = true;
+  var groups = [
+    ".hero .kicker", ".hero h1", ".hero .sub", ".hero .ctas", ".hero .fine", ".hv-list", ".hv-pack",
+    ".band:not(.hero) .kicker", ".band:not(.hero) h2", ".kitsub", ".wsteps", ".wframe",
+    ".kit .kt", ".prices .plan", ".faq details", ".end .ctas"
+  ];
+  var els = [];
+  groups.forEach(function (sel) {
+    var list = [].slice.call(document.querySelectorAll(sel));
+    list.forEach(function (el, i) {
+      if (el.classList.contains("rv")) return;
+      el.classList.add("rv");
+      el.style.setProperty("--d", Math.min(i * 0.08, 0.4) + "s");
+      els.push(el);
+    });
+  });
+  // the hero runs as one sequence
+  [].slice.call(document.querySelectorAll(".hero .rv")).forEach(function (el, i) {
+    el.style.setProperty("--d", (i * 0.07) + "s");
+  });
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
+  // once in, drop the reveal styles so the element's own transitions (hover lifts) apply again
+  els.forEach(function (el) {
+    el.addEventListener("transitionend", function done(e) {
+      if (e.target !== el || e.propertyName !== "opacity" || !el.classList.contains("in")) return;
+      el.removeEventListener("transitionend", done);
+      el.classList.remove("rv", "in");
+      el.style.removeProperty("--d");
+    });
+  });
+  requestAnimationFrame(function () {
+    els.forEach(function (el) {
+      if (el.closest(".hero")) el.classList.add("in"); // the hero always comes in on load
+      else io.observe(el);
+    });
+  });
 })();
 </script>
 </body>
