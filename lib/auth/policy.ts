@@ -17,7 +17,7 @@ export const AUTH_ROUTES = {
  * never a way in; prospects see packs only through share links.
  */
 const PROTECTED_PAGES = ["/app", "/pack", "/check"];
-const PROTECTED_APIS = ["/api/analyze", "/api/check", "/api/export", "/api/prefs"];
+const PROTECTED_APIS = ["/api/analyze", "/api/check", "/api/export", "/api/prefs", "/api/share-refs"];
 
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(prefix + "/");
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import PackView from "@/components/PackView";
+import ViewBeacon from "@/components/ViewBeacon";
 import { AUTH_ROUTES } from "@/lib/auth/policy";
 import { authServer } from "@/lib/auth/server";
 import { loadPackByToken } from "@/lib/store";
@@ -20,6 +21,7 @@ export default async function SharedPackPage({ params }: { params: Promise<{ tok
   return (
     <>
       <PackView pack={pack} mode="public" shareToken={token} />
+      {!signedIn && <ViewBeacon token={token} />}
       {!signedIn && (
         <aside className="promobar" aria-label="About BidDesk">
           <p>Get a pack like this for any government bid</p>

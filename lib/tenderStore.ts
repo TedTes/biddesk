@@ -64,14 +64,14 @@ async function sql() {
 const dataDir = () => path.join(process.env.DATA_DIR ? path.dirname(process.env.DATA_DIR) : path.join(process.cwd(), "data"));
 const file = (name: string) => path.join(dataDir(), name);
 
-async function readJson<T>(name: string, fallback: T): Promise<T> {
+export async function readJson<T>(name: string, fallback: T): Promise<T> {
   try {
     return JSON.parse(await fs.readFile(file(name), "utf8")) as T;
   } catch {
     return fallback;
   }
 }
-async function writeJson(name: string, v: unknown) {
+export async function writeJson(name: string, v: unknown) {
   await fs.mkdir(dataDir(), { recursive: true });
   await fs.writeFile(file(name), JSON.stringify(v, null, 1));
 }

@@ -32,7 +32,18 @@ function Quote({ v }: { v?: VerifiedSource }) {
  * The bid pack. "admin" adds the checklist download, the final check and the share link;
  * "public" (share links) is read-only, with no links into the app.
  */
-export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode: "admin" | "public"; shareToken?: string | null }) {
+export default function PackView({
+  pack,
+  mode,
+  shareToken,
+  ownerPanel,
+}: {
+  pack: Pack;
+  mode: "admin" | "public";
+  shareToken?: string | null;
+  /** Owner-only section at the end of Overview (who opened the share links). */
+  ownerPanel?: ReactNode;
+}) {
   const t = pack.tender;
   const v = pack.verification;
   const today = todayToronto();
@@ -149,6 +160,7 @@ export default function PackView({ pack, mode, shareToken }: { pack: Pack; mode:
           </>
         )}
       </p>
+      {admin && ownerPanel}
     </>
   );
 
